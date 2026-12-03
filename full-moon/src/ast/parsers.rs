@@ -2395,9 +2395,9 @@ fn parse_expression_with_precedence(
                 break;
             }
 
-            rhs = match state
-                .recurse(|state| parse_expression_with_precedence(state, rhs, precedence_to_search))
-            {
+            rhs = match state.recurse_operator(|state| {
+                parse_expression_with_precedence(state, rhs, precedence_to_search)
+            }) {
                 ParserResult::Value(expression) => expression,
                 ParserResult::NotFound => {
                     state.token_error(

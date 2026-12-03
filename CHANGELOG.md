@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+- Fixed long `..` and `^` chains of more than 64 operators failing with "exceeded allowed recursion depth"; operator chains now have their own limit of 200
+
 ## [3.1.0] - 2026-11-30
 
 ### Added

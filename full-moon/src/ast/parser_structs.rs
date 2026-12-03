@@ -6,11 +6,14 @@ use crate::tokenizer::{Lexer, LexerResult, Symbol, Token, TokenKind, TokenRefere
 use super::{parsers::parse_block, Ast, Block, LuaVersion};
 
 const MAX_RECURSION_DEPTH: usize = 64;
+// Operator chains such as `a .. b .. c` use far less stack per level than nested blocks
+const MAX_OPERATOR_RECURSION_DEPTH: usize = 200;
 
 pub struct ParserState {
     errors: Vec<crate::Error>,
     lexer: Lexer,
     recursion_depth: usize,
+    operator_recursion_depth: usize,
     // Unused with no features enabled
     #[allow(unused)]
     lua_version: LuaVersion,
@@ -21,6 +24,7 @@ impl ParserState {
         Self {
             errors: Vec::new(),
             recursion_depth: 0,
+            operator_recursion_depth: 0,
             lua_version: lexer.lua_version,
             lexer,
         }
@@ -204,6 +208,22 @@ impl ParserState {
         self.recursion_depth += 1;
         let result = parser(self);
         self.recursion_depth -= 1;
+        result
+    }
+
+    #[inline(always)]
+    pub fn recurse_operator<T>(
+        &mut self,
+        parser: impl FnOnce(&mut Self) -> ParserResult<T>,
+    ) -> ParserResult<T> {
+        if self.operator_recursion_depth >= MAX_OPERATOR_RECURSION_DEPTH {
+            self.recursion_depth_error();
+            return ParserResult::LexerMoved;
+        }
+
+        self.operator_recursion_depth += 1;
+        let result = parser(self);
+        self.operator_recursion_depth -= 1;
         result
     }
 
