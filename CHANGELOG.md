@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+- Fixed a panic when tokenizing a backtick outside of Luau/cfxlua; it is now reported as an unexpected token. (#359)
+
 ## [3.1.0] - 2026-11-30
 
 ### Added

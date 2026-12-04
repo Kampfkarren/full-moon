@@ -350,7 +350,9 @@ impl Lexer {
 
             initial @ ('1'..='9') => self.read_number(start_position, initial.to_string()),
 
-            quote @ ('"' | '\'' | '`') => {
+            quote @ ('"' | '\'' | '`')
+                if quote != '`' || self.lua_version.has_luau() || self.lua_version.has_cfxlua() =>
+            {
                 #[cfg(feature = "luau")]
                 if self.lua_version.has_luau() && quote == '`' {
                     return Some(interpolated_strings::read_interpolated_string_section(
