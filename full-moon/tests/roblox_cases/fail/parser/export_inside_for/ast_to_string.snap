@@ -1,0 +1,6 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: ast.to_string()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_for
+---
+"for i = 1, 1 do\n\texport local insideFor = i\nend\nfor _, v in pairs({}) do\n\texport const insideGenericFor = v\nend\n"

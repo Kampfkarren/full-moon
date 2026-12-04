@@ -3013,7 +3013,7 @@ stmts:
                 characters: "\n"
         block:
           stmts:
-            - - ExportedLocalAssignment:
+            - - ExportedTypeDeclaration:
                   export_token:
                     leading_trivia:
                       - start_position:
@@ -3051,8 +3051,8 @@ stmts:
                         token_type:
                           type: Whitespace
                           characters: " "
-                  local_assignment:
-                    local_token:
+                  type_declaration:
+                    type_token:
                       leading_trivia: []
                       token:
                         start_position:
@@ -3060,117 +3060,114 @@ stmts:
                           line: 23
                           character: 9
                         end_position:
-                          bytes: 473
+                          bytes: 472
                           line: 23
-                          character: 14
+                          character: 13
                         token_type:
-                          type: Symbol
-                          symbol: local
+                          type: Identifier
+                          identifier: type
                       trailing_trivia:
                         - start_position:
+                            bytes: 472
+                            line: 23
+                            character: 13
+                          end_position:
                             bytes: 473
                             line: 23
                             character: 14
-                          end_position:
-                            bytes: 474
-                            line: 23
-                            character: 15
                           token_type:
                             type: Whitespace
                             characters: " "
-                    name_list:
-                      pairs:
-                        - End:
-                            leading_trivia: []
-                            token:
-                              start_position:
-                                bytes: 474
-                                line: 23
-                                character: 15
-                              end_position:
-                                bytes: 480
-                                line: 23
-                                character: 21
-                              token_type:
-                                type: Identifier
-                                identifier: nested
-                            trailing_trivia:
-                              - start_position:
-                                  bytes: 480
-                                  line: 23
-                                  character: 21
-                                end_position:
-                                  bytes: 481
-                                  line: 23
-                                  character: 22
-                                token_type:
-                                  type: Whitespace
-                                  characters: " "
+                    base:
+                      leading_trivia: []
+                      token:
+                        start_position:
+                          bytes: 473
+                          line: 23
+                          character: 14
+                        end_position:
+                          bytes: 479
+                          line: 23
+                          character: 20
+                        token_type:
+                          type: Identifier
+                          identifier: Nested
+                      trailing_trivia:
+                        - start_position:
+                            bytes: 479
+                            line: 23
+                            character: 20
+                          end_position:
+                            bytes: 480
+                            line: 23
+                            character: 21
+                          token_type:
+                            type: Whitespace
+                            characters: " "
+                    generics: ~
                     equal_token:
                       leading_trivia: []
                       token:
                         start_position:
+                          bytes: 480
+                          line: 23
+                          character: 21
+                        end_position:
                           bytes: 481
                           line: 23
                           character: 22
-                        end_position:
-                          bytes: 482
-                          line: 23
-                          character: 23
                         token_type:
                           type: Symbol
                           symbol: "="
                       trailing_trivia:
                         - start_position:
+                            bytes: 481
+                            line: 23
+                            character: 22
+                          end_position:
+                            bytes: 482
+                            line: 23
+                            character: 23
+                          token_type:
+                            type: Whitespace
+                            characters: " "
+                    declare_as:
+                      Basic:
+                        leading_trivia: []
+                        token:
+                          start_position:
                             bytes: 482
                             line: 23
                             character: 23
                           end_position:
-                            bytes: 483
+                            bytes: 488
                             line: 23
-                            character: 24
+                            character: 29
                           token_type:
-                            type: Whitespace
-                            characters: " "
-                    expr_list:
-                      pairs:
-                        - End:
-                            Number:
-                              leading_trivia: []
-                              token:
-                                start_position:
-                                  bytes: 483
-                                  line: 23
-                                  character: 24
-                                end_position:
-                                  bytes: 484
-                                  line: 23
-                                  character: 25
-                                token_type:
-                                  type: Number
-                                  text: "1"
-                              trailing_trivia:
-                                - start_position:
-                                    bytes: 484
-                                    line: 23
-                                    character: 25
-                                  end_position:
-                                    bytes: 485
-                                    line: 23
-                                    character: 25
-                                  token_type:
-                                    type: Whitespace
-                                    characters: "\n"
+                            type: Identifier
+                            identifier: string
+                        trailing_trivia:
+                          - start_position:
+                              bytes: 488
+                              line: 23
+                              character: 29
+                            end_position:
+                              bytes: 489
+                              line: 23
+                              character: 29
+                            token_type:
+                              type: Whitespace
+                              characters: "\n"
               - ~
         end_token:
           leading_trivia: []
           token:
             start_position:
-              bytes: 485
+              bytes: 489
               line: 24
               character: 1
             end_position:
-              bytes: 488
+              bytes: 492
               line: 24
               character: 4
             token_type:
@@ -3178,11 +3175,11 @@ stmts:
               symbol: end
           trailing_trivia:
             - start_position:
-                bytes: 488
+                bytes: 492
                 line: 24
                 character: 4
               end_position:
-                bytes: 489
+                bytes: 493
                 line: 24
                 character: 4
               token_type:
@@ -3193,33 +3190,33 @@ stmts:
         local_token:
           leading_trivia:
             - start_position:
-                bytes: 489
+                bytes: 493
                 line: 25
                 character: 1
               end_position:
-                bytes: 490
+                bytes: 494
                 line: 25
                 character: 1
               token_type:
                 type: Whitespace
                 characters: "\n"
             - start_position:
-                bytes: 490
+                bytes: 494
                 line: 26
                 character: 1
               end_position:
-                bytes: 525
+                bytes: 529
                 line: 26
                 character: 36
               token_type:
                 type: SingleLineComment
                 comment: " `export` is a contextual keyword"
             - start_position:
-                bytes: 525
+                bytes: 529
                 line: 26
                 character: 36
               end_position:
-                bytes: 526
+                bytes: 530
                 line: 26
                 character: 36
               token_type:
@@ -3227,11 +3224,11 @@ stmts:
                 characters: "\n"
           token:
             start_position:
-              bytes: 526
+              bytes: 530
               line: 27
               character: 1
             end_position:
-              bytes: 531
+              bytes: 535
               line: 27
               character: 6
             token_type:
@@ -3239,11 +3236,11 @@ stmts:
               symbol: local
           trailing_trivia:
             - start_position:
-                bytes: 531
+                bytes: 535
                 line: 27
                 character: 6
               end_position:
-                bytes: 532
+                bytes: 536
                 line: 27
                 character: 7
               token_type:
@@ -3255,11 +3252,11 @@ stmts:
                 leading_trivia: []
                 token:
                   start_position:
-                    bytes: 532
+                    bytes: 536
                     line: 27
                     character: 7
                   end_position:
-                    bytes: 538
+                    bytes: 542
                     line: 27
                     character: 13
                   token_type:
@@ -3267,11 +3264,11 @@ stmts:
                     identifier: export
                 trailing_trivia:
                   - start_position:
-                      bytes: 538
+                      bytes: 542
                       line: 27
                       character: 13
                     end_position:
-                      bytes: 539
+                      bytes: 543
                       line: 27
                       character: 14
                     token_type:
@@ -3281,11 +3278,11 @@ stmts:
           leading_trivia: []
           token:
             start_position:
-              bytes: 539
+              bytes: 543
               line: 27
               character: 14
             end_position:
-              bytes: 540
+              bytes: 544
               line: 27
               character: 15
             token_type:
@@ -3293,11 +3290,11 @@ stmts:
               symbol: "="
           trailing_trivia:
             - start_position:
-                bytes: 540
+                bytes: 544
                 line: 27
                 character: 15
               end_position:
-                bytes: 541
+                bytes: 545
                 line: 27
                 character: 16
               token_type:
@@ -3310,11 +3307,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 541
+                      bytes: 545
                       line: 27
                       character: 16
                     end_position:
-                      bytes: 542
+                      bytes: 546
                       line: 27
                       character: 17
                     token_type:
@@ -3322,11 +3319,11 @@ stmts:
                       text: "1"
                   trailing_trivia:
                     - start_position:
-                        bytes: 542
+                        bytes: 546
                         line: 27
                         character: 17
                       end_position:
-                        bytes: 543
+                        bytes: 547
                         line: 27
                         character: 17
                       token_type:
@@ -3341,11 +3338,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 543
+                      bytes: 547
                       line: 28
                       character: 1
                     end_position:
-                      bytes: 549
+                      bytes: 553
                       line: 28
                       character: 7
                     token_type:
@@ -3353,11 +3350,11 @@ stmts:
                       identifier: export
                   trailing_trivia:
                     - start_position:
-                        bytes: 549
+                        bytes: 553
                         line: 28
                         character: 7
                       end_position:
-                        bytes: 550
+                        bytes: 554
                         line: 28
                         character: 8
                       token_type:
@@ -3367,11 +3364,11 @@ stmts:
           leading_trivia: []
           token:
             start_position:
-              bytes: 550
+              bytes: 554
               line: 28
               character: 8
             end_position:
-              bytes: 551
+              bytes: 555
               line: 28
               character: 9
             token_type:
@@ -3379,11 +3376,11 @@ stmts:
               symbol: "="
           trailing_trivia:
             - start_position:
-                bytes: 551
+                bytes: 555
                 line: 28
                 character: 9
               end_position:
-                bytes: 552
+                bytes: 556
                 line: 28
                 character: 10
               token_type:
@@ -3396,11 +3393,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 552
+                      bytes: 556
                       line: 28
                       character: 10
                     end_position:
-                      bytes: 553
+                      bytes: 557
                       line: 28
                       character: 11
                     token_type:
@@ -3408,11 +3405,11 @@ stmts:
                       text: "1"
                   trailing_trivia:
                     - start_position:
-                        bytes: 553
+                        bytes: 557
                         line: 28
                         character: 11
                       end_position:
-                        bytes: 554
+                        bytes: 558
                         line: 28
                         character: 11
                       token_type:
@@ -3425,11 +3422,11 @@ stmts:
             leading_trivia: []
             token:
               start_position:
-                bytes: 554
+                bytes: 558
                 line: 29
                 character: 1
               end_position:
-                bytes: 560
+                bytes: 564
                 line: 29
                 character: 7
               token_type:
@@ -3437,11 +3434,11 @@ stmts:
                 identifier: export
             trailing_trivia:
               - start_position:
-                  bytes: 560
+                  bytes: 564
                   line: 29
                   character: 7
                 end_position:
-                  bytes: 561
+                  bytes: 565
                   line: 29
                   character: 8
                 token_type:
@@ -3452,11 +3449,11 @@ stmts:
             leading_trivia: []
             token:
               start_position:
-                bytes: 561
+                bytes: 565
                 line: 29
                 character: 8
               end_position:
-                bytes: 563
+                bytes: 567
                 line: 29
                 character: 10
               token_type:
@@ -3464,11 +3461,11 @@ stmts:
                 symbol: +=
             trailing_trivia:
               - start_position:
-                  bytes: 563
+                  bytes: 567
                   line: 29
                   character: 10
                 end_position:
-                  bytes: 564
+                  bytes: 568
                   line: 29
                   character: 11
                 token_type:
@@ -3479,11 +3476,11 @@ stmts:
             leading_trivia: []
             token:
               start_position:
-                bytes: 564
+                bytes: 568
                 line: 29
                 character: 11
               end_position:
-                bytes: 565
+                bytes: 569
                 line: 29
                 character: 12
               token_type:
@@ -3491,11 +3488,11 @@ stmts:
                 text: "1"
             trailing_trivia:
               - start_position:
-                  bytes: 565
+                  bytes: 569
                   line: 29
                   character: 12
                 end_position:
-                  bytes: 566
+                  bytes: 570
                   line: 29
                   character: 12
                 token_type:
@@ -3512,11 +3509,11 @@ stmts:
                       leading_trivia: []
                       token:
                         start_position:
-                          bytes: 566
+                          bytes: 570
                           line: 30
                           character: 1
                         end_position:
-                          bytes: 572
+                          bytes: 576
                           line: 30
                           character: 7
                         token_type:
@@ -3530,11 +3527,11 @@ stmts:
                             leading_trivia: []
                             token:
                               start_position:
-                                bytes: 572
+                                bytes: 576
                                 line: 30
                                 character: 7
                               end_position:
-                                bytes: 573
+                                bytes: 577
                                 line: 30
                                 character: 8
                               token_type:
@@ -3545,11 +3542,11 @@ stmts:
                             leading_trivia: []
                             token:
                               start_position:
-                                bytes: 573
+                                bytes: 577
                                 line: 30
                                 character: 8
                               end_position:
-                                bytes: 574
+                                bytes: 578
                                 line: 30
                                 character: 9
                               token_type:
@@ -3557,11 +3554,11 @@ stmts:
                                 identifier: x
                             trailing_trivia:
                               - start_position:
-                                  bytes: 574
+                                  bytes: 578
                                   line: 30
                                   character: 9
                                 end_position:
-                                  bytes: 575
+                                  bytes: 579
                                   line: 30
                                   character: 10
                                 token_type:
@@ -3571,11 +3568,11 @@ stmts:
           leading_trivia: []
           token:
             start_position:
-              bytes: 575
+              bytes: 579
               line: 30
               character: 10
             end_position:
-              bytes: 576
+              bytes: 580
               line: 30
               character: 11
             token_type:
@@ -3583,11 +3580,11 @@ stmts:
               symbol: "="
           trailing_trivia:
             - start_position:
-                bytes: 576
+                bytes: 580
                 line: 30
                 character: 11
               end_position:
-                bytes: 577
+                bytes: 581
                 line: 30
                 character: 12
               token_type:
@@ -3600,11 +3597,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 577
+                      bytes: 581
                       line: 30
                       character: 12
                     end_position:
-                      bytes: 578
+                      bytes: 582
                       line: 30
                       character: 13
                     token_type:
@@ -3612,11 +3609,11 @@ stmts:
                       text: "1"
                   trailing_trivia:
                     - start_position:
-                        bytes: 578
+                        bytes: 582
                         line: 30
                         character: 13
                       end_position:
-                        bytes: 579
+                        bytes: 583
                         line: 30
                         character: 13
                       token_type:
@@ -3633,11 +3630,11 @@ stmts:
                       leading_trivia: []
                       token:
                         start_position:
-                          bytes: 579
+                          bytes: 583
                           line: 31
                           character: 1
                         end_position:
-                          bytes: 585
+                          bytes: 589
                           line: 31
                           character: 7
                         token_type:
@@ -3652,11 +3649,11 @@ stmts:
                               - leading_trivia: []
                                 token:
                                   start_position:
-                                    bytes: 585
+                                    bytes: 589
                                     line: 31
                                     character: 7
                                   end_position:
-                                    bytes: 586
+                                    bytes: 590
                                     line: 31
                                     character: 8
                                   token_type:
@@ -3666,11 +3663,11 @@ stmts:
                               - leading_trivia: []
                                 token:
                                   start_position:
-                                    bytes: 589
+                                    bytes: 593
                                     line: 31
                                     character: 11
                                   end_position:
-                                    bytes: 590
+                                    bytes: 594
                                     line: 31
                                     character: 12
                                   token_type:
@@ -3678,11 +3675,11 @@ stmts:
                                     symbol: "]"
                                 trailing_trivia:
                                   - start_position:
-                                      bytes: 590
+                                      bytes: 594
                                       line: 31
                                       character: 12
                                     end_position:
-                                      bytes: 591
+                                      bytes: 595
                                       line: 31
                                       character: 13
                                     token_type:
@@ -3693,11 +3690,11 @@ stmts:
                               leading_trivia: []
                               token:
                                 start_position:
-                                  bytes: 586
+                                  bytes: 590
                                   line: 31
                                   character: 8
                                 end_position:
-                                  bytes: 589
+                                  bytes: 593
                                   line: 31
                                   character: 11
                                 token_type:
@@ -3709,11 +3706,11 @@ stmts:
           leading_trivia: []
           token:
             start_position:
-              bytes: 591
+              bytes: 595
               line: 31
               character: 13
             end_position:
-              bytes: 592
+              bytes: 596
               line: 31
               character: 14
             token_type:
@@ -3721,11 +3718,11 @@ stmts:
               symbol: "="
           trailing_trivia:
             - start_position:
-                bytes: 592
+                bytes: 596
                 line: 31
                 character: 14
               end_position:
-                bytes: 593
+                bytes: 597
                 line: 31
                 character: 15
               token_type:
@@ -3738,11 +3735,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 593
+                      bytes: 597
                       line: 31
                       character: 15
                     end_position:
-                      bytes: 594
+                      bytes: 598
                       line: 31
                       character: 16
                     token_type:
@@ -3750,11 +3747,11 @@ stmts:
                       text: "2"
                   trailing_trivia:
                     - start_position:
-                        bytes: 594
+                        bytes: 598
                         line: 31
                         character: 16
                       end_position:
-                        bytes: 595
+                        bytes: 599
                         line: 31
                         character: 16
                       token_type:
@@ -3769,11 +3766,11 @@ stmts:
                     leading_trivia: []
                     token:
                       start_position:
-                        bytes: 595
+                        bytes: 599
                         line: 32
                         character: 1
                       end_position:
-                        bytes: 601
+                        bytes: 605
                         line: 32
                         character: 7
                       token_type:
@@ -3783,11 +3780,11 @@ stmts:
                 - leading_trivia: []
                   token:
                     start_position:
-                      bytes: 601
+                      bytes: 605
                       line: 32
                       character: 7
                     end_position:
-                      bytes: 602
+                      bytes: 606
                       line: 32
                       character: 8
                     token_type:
@@ -3795,11 +3792,11 @@ stmts:
                       symbol: ","
                   trailing_trivia:
                     - start_position:
-                        bytes: 602
+                        bytes: 606
                         line: 32
                         character: 8
                       end_position:
-                        bytes: 603
+                        bytes: 607
                         line: 32
                         character: 9
                       token_type:
@@ -3810,11 +3807,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 603
+                      bytes: 607
                       line: 32
                       character: 9
                     end_position:
-                      bytes: 608
+                      bytes: 612
                       line: 32
                       character: 14
                     token_type:
@@ -3822,11 +3819,11 @@ stmts:
                       identifier: other
                   trailing_trivia:
                     - start_position:
-                        bytes: 608
+                        bytes: 612
                         line: 32
                         character: 14
                       end_position:
-                        bytes: 609
+                        bytes: 613
                         line: 32
                         character: 15
                       token_type:
@@ -3836,11 +3833,11 @@ stmts:
           leading_trivia: []
           token:
             start_position:
-              bytes: 609
+              bytes: 613
               line: 32
               character: 15
             end_position:
-              bytes: 610
+              bytes: 614
               line: 32
               character: 16
             token_type:
@@ -3848,11 +3845,11 @@ stmts:
               symbol: "="
           trailing_trivia:
             - start_position:
-                bytes: 610
+                bytes: 614
                 line: 32
                 character: 16
               end_position:
-                bytes: 611
+                bytes: 615
                 line: 32
                 character: 17
               token_type:
@@ -3865,11 +3862,11 @@ stmts:
                     leading_trivia: []
                     token:
                       start_position:
-                        bytes: 611
+                        bytes: 615
                         line: 32
                         character: 17
                       end_position:
-                        bytes: 612
+                        bytes: 616
                         line: 32
                         character: 18
                       token_type:
@@ -3879,11 +3876,11 @@ stmts:
                 - leading_trivia: []
                   token:
                     start_position:
-                      bytes: 612
+                      bytes: 616
                       line: 32
                       character: 18
                     end_position:
-                      bytes: 613
+                      bytes: 617
                       line: 32
                       character: 19
                     token_type:
@@ -3891,11 +3888,11 @@ stmts:
                       symbol: ","
                   trailing_trivia:
                     - start_position:
-                        bytes: 613
+                        bytes: 617
                         line: 32
                         character: 19
                       end_position:
-                        bytes: 614
+                        bytes: 618
                         line: 32
                         character: 20
                       token_type:
@@ -3906,11 +3903,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 614
+                      bytes: 618
                       line: 32
                       character: 20
                     end_position:
-                      bytes: 615
+                      bytes: 619
                       line: 32
                       character: 21
                     token_type:
@@ -3918,11 +3915,11 @@ stmts:
                       text: "2"
                   trailing_trivia:
                     - start_position:
-                        bytes: 615
+                        bytes: 619
                         line: 32
                         character: 21
                       end_position:
-                        bytes: 616
+                        bytes: 620
                         line: 32
                         character: 21
                       token_type:
@@ -3935,11 +3932,11 @@ stmts:
             leading_trivia: []
             token:
               start_position:
-                bytes: 616
+                bytes: 620
                 line: 33
                 character: 1
               end_position:
-                bytes: 622
+                bytes: 626
                 line: 33
                 character: 7
               token_type:
@@ -3955,11 +3952,11 @@ stmts:
                       - leading_trivia: []
                         token:
                           start_position:
-                            bytes: 622
+                            bytes: 626
                             line: 33
                             character: 7
                           end_position:
-                            bytes: 623
+                            bytes: 627
                             line: 33
                             character: 8
                           token_type:
@@ -3969,11 +3966,11 @@ stmts:
                       - leading_trivia: []
                         token:
                           start_position:
-                            bytes: 624
+                            bytes: 628
                             line: 33
                             character: 9
                           end_position:
-                            bytes: 625
+                            bytes: 629
                             line: 33
                             character: 10
                           token_type:
@@ -3981,11 +3978,11 @@ stmts:
                             symbol: )
                         trailing_trivia:
                           - start_position:
-                              bytes: 625
+                              bytes: 629
                               line: 33
                               character: 10
                             end_position:
-                              bytes: 626
+                              bytes: 630
                               line: 33
                               character: 10
                             token_type:
@@ -3998,11 +3995,11 @@ stmts:
                             leading_trivia: []
                             token:
                               start_position:
-                                bytes: 623
+                                bytes: 627
                                 line: 33
                                 character: 8
                               end_position:
-                                bytes: 624
+                                bytes: 628
                                 line: 33
                                 character: 9
                               token_type:
@@ -4016,11 +4013,11 @@ stmts:
             leading_trivia: []
             token:
               start_position:
-                bytes: 626
+                bytes: 630
                 line: 34
                 character: 1
               end_position:
-                bytes: 632
+                bytes: 636
                 line: 34
                 character: 7
               token_type:
@@ -4034,11 +4031,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 632
+                      bytes: 636
                       line: 34
                       character: 7
                     end_position:
-                      bytes: 633
+                      bytes: 637
                       line: 34
                       character: 8
                     token_type:
@@ -4049,11 +4046,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 633
+                      bytes: 637
                       line: 34
                       character: 8
                     end_position:
-                      bytes: 639
+                      bytes: 643
                       line: 34
                       character: 14
                     token_type:
@@ -4067,11 +4064,11 @@ stmts:
                         - leading_trivia: []
                           token:
                             start_position:
-                              bytes: 639
+                              bytes: 643
                               line: 34
                               character: 14
                             end_position:
-                              bytes: 640
+                              bytes: 644
                               line: 34
                               character: 15
                             token_type:
@@ -4081,11 +4078,11 @@ stmts:
                         - leading_trivia: []
                           token:
                             start_position:
-                              bytes: 640
+                              bytes: 644
                               line: 34
                               character: 15
                             end_position:
-                              bytes: 641
+                              bytes: 645
                               line: 34
                               character: 16
                             token_type:
@@ -4093,11 +4090,11 @@ stmts:
                               symbol: )
                           trailing_trivia:
                             - start_position:
-                                bytes: 641
+                                bytes: 645
                                 line: 34
                                 character: 16
                               end_position:
-                                bytes: 642
+                                bytes: 646
                                 line: 34
                                 character: 16
                               token_type:
@@ -4112,11 +4109,11 @@ stmts:
             leading_trivia: []
             token:
               start_position:
-                bytes: 642
+                bytes: 646
                 line: 35
                 character: 1
               end_position:
-                bytes: 648
+                bytes: 652
                 line: 35
                 character: 7
               token_type:
@@ -4124,11 +4121,11 @@ stmts:
                 identifier: export
             trailing_trivia:
               - start_position:
-                  bytes: 648
+                  bytes: 652
                   line: 35
                   character: 7
                 end_position:
-                  bytes: 649
+                  bytes: 653
                   line: 35
                   character: 8
                 token_type:
@@ -4141,11 +4138,11 @@ stmts:
                   leading_trivia: []
                   token:
                     start_position:
-                      bytes: 649
+                      bytes: 653
                       line: 35
                       character: 8
                     end_position:
-                      bytes: 657
+                      bytes: 661
                       line: 35
                       character: 16
                     token_type:
@@ -4154,11 +4151,11 @@ stmts:
                       quote_type: Double
                   trailing_trivia:
                     - start_position:
-                        bytes: 657
+                        bytes: 661
                         line: 35
                         character: 16
                       end_position:
-                        bytes: 658
+                        bytes: 662
                         line: 35
                         character: 16
                       token_type:
@@ -4171,11 +4168,11 @@ stmts:
             leading_trivia: []
             token:
               start_position:
-                bytes: 658
+                bytes: 662
                 line: 36
                 character: 1
               end_position:
-                bytes: 664
+                bytes: 668
                 line: 36
                 character: 7
               token_type:
@@ -4183,11 +4180,11 @@ stmts:
                 identifier: export
             trailing_trivia:
               - start_position:
-                  bytes: 664
+                  bytes: 668
                   line: 36
                   character: 7
                 end_position:
-                  bytes: 665
+                  bytes: 669
                   line: 36
                   character: 8
                 token_type:
@@ -4202,11 +4199,11 @@ stmts:
                       - leading_trivia: []
                         token:
                           start_position:
-                            bytes: 665
+                            bytes: 669
                             line: 36
                             character: 8
                           end_position:
-                            bytes: 666
+                            bytes: 670
                             line: 36
                             character: 9
                           token_type:
@@ -4214,11 +4211,11 @@ stmts:
                             symbol: "{"
                         trailing_trivia:
                           - start_position:
-                              bytes: 666
+                              bytes: 670
                               line: 36
                               character: 9
                             end_position:
-                              bytes: 667
+                              bytes: 671
                               line: 36
                               character: 10
                             token_type:
@@ -4227,11 +4224,11 @@ stmts:
                       - leading_trivia: []
                         token:
                           start_position:
-                            bytes: 669
+                            bytes: 673
                             line: 36
                             character: 12
                           end_position:
-                            bytes: 670
+                            bytes: 674
                             line: 36
                             character: 13
                           token_type:
@@ -4239,11 +4236,11 @@ stmts:
                             symbol: "}"
                         trailing_trivia:
                           - start_position:
-                              bytes: 670
+                              bytes: 674
                               line: 36
                               character: 13
                             end_position:
-                              bytes: 671
+                              bytes: 675
                               line: 36
                               character: 13
                             token_type:
@@ -4257,11 +4254,11 @@ stmts:
                               leading_trivia: []
                               token:
                                 start_position:
-                                  bytes: 667
+                                  bytes: 671
                                   line: 36
                                   character: 10
                                 end_position:
-                                  bytes: 668
+                                  bytes: 672
                                   line: 36
                                   character: 11
                                 token_type:
@@ -4269,11 +4266,11 @@ stmts:
                                   text: "1"
                               trailing_trivia:
                                 - start_position:
-                                    bytes: 668
+                                    bytes: 672
                                     line: 36
                                     character: 11
                                   end_position:
-                                    bytes: 669
+                                    bytes: 673
                                     line: 36
                                     character: 12
                                   token_type:

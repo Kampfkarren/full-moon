@@ -1,0 +1,6 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: ast.to_string()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_function
+---
+"local function test()\n\texport local insideFunction = 1\nend\nfunction test2()\n\t@native export function insideFunction2() end\nend\n"

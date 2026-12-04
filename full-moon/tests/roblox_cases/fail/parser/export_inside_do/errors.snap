@@ -1,0 +1,26 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.errors()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_do
+---
+- AstError:
+    token:
+      start_position:
+        bytes: 4
+        line: 2
+        character: 2
+      end_position:
+        bytes: 10
+        line: 2
+        character: 8
+      token_type:
+        type: Identifier
+        identifier: export
+    additional: "'export' may only be applied to top-level statements"
+    range:
+      - bytes: 4
+        line: 2
+        character: 2
+      - bytes: 16
+        line: 2
+        character: 14

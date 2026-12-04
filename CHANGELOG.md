@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - New `ExportedFunction` AST node for `export function f() end` style declarations (including `@native` and other attributes, which come before `export`)
   - New `Stmt::ExportedLocalAssignment`, `Stmt::ExportedConstAssignment`, and `Stmt::ExportedFunction` variants (all gated behind the `luau` feature flag). `Stmt` is `#[non_exhaustive]`, so this is not a breaking change.
   - `export` remains a contextual keyword, so `export = 1`, `export.x = 1`, `export()`, etc. continue to parse as before.
+  - Like Luau's parser, the following are reported as errors. The statement is still parsed into the normal AST node:
+    - `export local`, `export const`, and `export function` may only be used as top-level statements of the module, not inside blocks such as `do`, `if`, or loops, or inside function bodies ("'export' may only be applied to top-level statements"). `export type` and `export type function` are unaffected.
+    - Exporting the same name more than once, across `export local`, `export const`, and `export function` or within a single statement such as `export local a, a`, is an error ("Duplicate exported identifier 'a'"). Exported types are a separate namespace, and shadowing a non-exported local is allowed.
+    - Exporting values from a module that also has a `return` belonging to the main chunk (including one inside a top-level `if`, `do`, or loop, but not one inside a function) is an error, whichever comes first ("Exporting values is not compatible with top-level return (export/return conflict)"). Type-only exports can still be combined with `return`.
 
 ## [3.1.0] - 2026-11-30
 

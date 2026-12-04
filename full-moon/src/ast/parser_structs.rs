@@ -14,6 +14,26 @@ pub struct ParserState {
     // Unused with no features enabled
     #[allow(unused)]
     lua_version: LuaVersion,
+
+    /// State used to validate Luau `export local/const/function` statements
+    #[cfg(feature = "luau")]
+    pub(crate) luau_exports: LuauExportState,
+}
+
+/// Tracks what is needed to enforce Luau's parser rules for exported values:
+/// they must be top-level statements, their names must be unique,
+/// and they can't be combined with a top-level `return`.
+#[cfg(feature = "luau")]
+#[derive(Default)]
+pub(crate) struct LuauExportState {
+    /// How many blocks deep we are. The main chunk is depth 1.
+    pub(crate) block_depth: usize,
+    /// How many function bodies deep we are. The main chunk is depth 0.
+    pub(crate) function_depth: usize,
+    /// Every name exported by `export local/const/function` so far.
+    pub(crate) exported_names: std::collections::HashSet<String>,
+    /// Whether a `return` belonging to the main chunk (rather than a function) has been seen.
+    pub(crate) has_module_return: bool,
 }
 
 impl ParserState {
@@ -22,6 +42,8 @@ impl ParserState {
             errors: Vec::new(),
             recursion_depth: 0,
             lua_version: lexer.lua_version,
+            #[cfg(feature = "luau")]
+            luau_exports: LuauExportState::default(),
             lexer,
         }
     }

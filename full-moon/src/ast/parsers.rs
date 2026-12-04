@@ -36,6 +36,21 @@ fn error_token() -> TokenReference {
 }
 
 pub fn parse_block(state: &mut ParserState) -> ParserResult<ast::Block> {
+    #[cfg(feature = "luau")]
+    {
+        state.luau_exports.block_depth += 1;
+        let block = parse_block_inner(state);
+        state.luau_exports.block_depth -= 1;
+        block
+    }
+
+    #[cfg(not(feature = "luau"))]
+    parse_block_inner(state)
+}
+
+// Always inlined so that tracking block depth doesn't add a stack frame per nested block
+#[inline(always)]
+fn parse_block_inner(state: &mut ParserState) -> ParserResult<ast::Block> {
     let mut stmts = Vec::new();
 
     loop {
@@ -141,6 +156,56 @@ fn is_identifier(token: &TokenReference, name: &str) -> bool {
     matches!(token.token_type(), TokenType::Identifier { identifier } if identifier.as_str() == name)
 }
 
+#[cfg(feature = "luau")]
+const EXPORT_RETURN_CONFLICT_ERROR: &str =
+    "Exporting values is not compatible with top-level return (export/return conflict)";
+
+/// Checks the rules that apply to `export local/const/function` before it is parsed:
+/// it must be a top-level statement, and the module must not have a top-level `return`.
+#[cfg(feature = "luau")]
+fn check_export_value_position(
+    state: &mut ParserState,
+    export_token: &TokenReference,
+    keyword_token: &TokenReference,
+) {
+    if state.luau_exports.function_depth != 0 || state.luau_exports.block_depth != 1 {
+        state.token_error_ranged(
+            export_token.clone(),
+            "'export' may only be applied to top-level statements",
+            export_token,
+            keyword_token,
+        );
+    }
+
+    if state.luau_exports.has_module_return {
+        state.token_error_ranged(
+            export_token.clone(),
+            EXPORT_RETURN_CONFLICT_ERROR,
+            export_token,
+            keyword_token,
+        );
+    }
+}
+
+/// Records a name exported by `export local/const/function`, erroring if it was already exported.
+#[cfg(feature = "luau")]
+fn declare_exported_name(state: &mut ParserState, name: &TokenReference) {
+    let TokenType::Identifier { identifier } = name.token_type() else {
+        return;
+    };
+
+    if !state
+        .luau_exports
+        .exported_names
+        .insert(identifier.as_str().to_owned())
+    {
+        state.token_error(
+            name.clone(),
+            format!("Duplicate exported identifier '{identifier}'"),
+        );
+    }
+}
+
 /// Parses everything after a contextual `export` keyword: `export type`, `export type function`,
 /// `export local`, `export const`, and `export function`.
 /// `attributes` are any attributes that preceded `export`, such as in `@native export function f() end`.
@@ -171,18 +236,23 @@ fn parse_export_stmt(
             symbol: Symbol::Local,
         } => {
             let local_token = state.consume().unwrap();
+            check_export_value_position(state, &export_token, &local_token);
 
             match state.current() {
                 Ok(token) if token.token_kind() == TokenKind::Identifier => {
                     match expect_local_assignment(state, local_token) {
-                        Ok(local_assignment) => ParserResult::Value(StmtVariant::Stmt(
+                        Ok(local_assignment) => ParserResult::Value(StmtVariant::Stmt({
+                            for name in local_assignment.names() {
+                                declare_exported_name(state, name);
+                            }
+
                             ast::Stmt::ExportedLocalAssignment(Box::new(
                                 ast::ExportedLocalAssignment {
                                     export_token,
                                     local_assignment,
                                 },
-                            )),
-                        )),
+                            ))
+                        })),
                         Err(()) => ParserResult::LexerMoved,
                     }
                 }
@@ -222,18 +292,23 @@ fn parse_export_stmt(
 
         TokenType::Identifier { identifier } if identifier.as_str() == "const" => {
             let const_token = state.consume().unwrap();
+            check_export_value_position(state, &export_token, &const_token);
 
             match state.current() {
                 Ok(token) if token.token_kind() == TokenKind::Identifier => {
                     match expect_const_assignment(state, const_token) {
-                        Ok(const_assignment) => ParserResult::Value(StmtVariant::Stmt(
+                        Ok(const_assignment) => ParserResult::Value(StmtVariant::Stmt({
+                            for name in const_assignment.names() {
+                                declare_exported_name(state, name);
+                            }
+
                             ast::Stmt::ExportedConstAssignment(Box::new(
                                 ast::ExportedConstAssignment {
                                     export_token,
                                     const_assignment,
                                 },
-                            )),
-                        )),
+                            ))
+                        })),
                         Err(()) => ParserResult::LexerMoved,
                     }
                 }
@@ -275,6 +350,7 @@ fn parse_export_stmt(
             symbol: Symbol::Function,
         } => {
             let function_token = state.consume().unwrap();
+            check_export_value_position(state, &export_token, &function_token);
 
             let function_name = match state.current() {
                 Ok(token) if token.token_kind() == TokenKind::Identifier => {
@@ -297,6 +373,8 @@ fn parse_export_stmt(
                 }
                 ParserResult::LexerMoved => return ParserResult::LexerMoved,
             };
+
+            declare_exported_name(state, &function_name);
 
             ParserResult::Value(StmtVariant::Stmt(ast::Stmt::ExportedFunction(Box::new(
                 ast::ExportedFunction {
@@ -938,6 +1016,15 @@ fn parse_last_stmt(
                 ParserResult::Value(expr_list) => expr_list,
                 ParserResult::LexerMoved | ParserResult::NotFound => Punctuated::new(),
             };
+
+            #[cfg(feature = "luau")]
+            if state.lua_version().has_luau() && state.luau_exports.function_depth == 0 {
+                if !state.luau_exports.exported_names.is_empty() {
+                    state.token_error(return_token.clone(), EXPORT_RETURN_CONFLICT_ERROR);
+                }
+
+                state.luau_exports.has_module_return = true;
+            }
 
             ast::LastStmt::Return(ast::Return {
                 token: return_token,
@@ -2827,7 +2914,19 @@ fn parse_function_body(state: &mut ParserState) -> ParserResult<FunctionBody> {
         None
     };
 
-    let (block, end) = match expect_block_with_end(state, "function body", &right_parenthesis) {
+    #[cfg(feature = "luau")]
+    {
+        state.luau_exports.function_depth += 1;
+    }
+
+    let block = expect_block_with_end(state, "function body", &right_parenthesis);
+
+    #[cfg(feature = "luau")]
+    {
+        state.luau_exports.function_depth -= 1;
+    }
+
+    let (block, end) = match block {
         Ok((block, end)) => (block, end),
         Err(()) => return ParserResult::LexerMoved,
     };

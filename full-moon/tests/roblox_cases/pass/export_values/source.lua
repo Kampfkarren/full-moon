@@ -20,7 +20,7 @@ export type function F(ty)
 end
 
 do
-	export local nested = 1
+	export type Nested = string
 end
 
 -- `export` is a contextual keyword

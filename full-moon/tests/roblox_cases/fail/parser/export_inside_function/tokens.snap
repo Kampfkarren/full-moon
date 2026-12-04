@@ -1,0 +1,488 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: tokens
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_function
+---
+- start_position:
+    bytes: 0
+    line: 1
+    character: 1
+  end_position:
+    bytes: 5
+    line: 1
+    character: 6
+  token_type:
+    type: Symbol
+    symbol: local
+- start_position:
+    bytes: 5
+    line: 1
+    character: 6
+  end_position:
+    bytes: 6
+    line: 1
+    character: 7
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 6
+    line: 1
+    character: 7
+  end_position:
+    bytes: 14
+    line: 1
+    character: 15
+  token_type:
+    type: Symbol
+    symbol: function
+- start_position:
+    bytes: 14
+    line: 1
+    character: 15
+  end_position:
+    bytes: 15
+    line: 1
+    character: 16
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 15
+    line: 1
+    character: 16
+  end_position:
+    bytes: 19
+    line: 1
+    character: 20
+  token_type:
+    type: Identifier
+    identifier: test
+- start_position:
+    bytes: 19
+    line: 1
+    character: 20
+  end_position:
+    bytes: 20
+    line: 1
+    character: 21
+  token_type:
+    type: Symbol
+    symbol: (
+- start_position:
+    bytes: 20
+    line: 1
+    character: 21
+  end_position:
+    bytes: 21
+    line: 1
+    character: 22
+  token_type:
+    type: Symbol
+    symbol: )
+- start_position:
+    bytes: 21
+    line: 1
+    character: 22
+  end_position:
+    bytes: 22
+    line: 1
+    character: 22
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 22
+    line: 2
+    character: 1
+  end_position:
+    bytes: 23
+    line: 2
+    character: 2
+  token_type:
+    type: Whitespace
+    characters: "\t"
+- start_position:
+    bytes: 23
+    line: 2
+    character: 2
+  end_position:
+    bytes: 29
+    line: 2
+    character: 8
+  token_type:
+    type: Identifier
+    identifier: export
+- start_position:
+    bytes: 29
+    line: 2
+    character: 8
+  end_position:
+    bytes: 30
+    line: 2
+    character: 9
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 30
+    line: 2
+    character: 9
+  end_position:
+    bytes: 35
+    line: 2
+    character: 14
+  token_type:
+    type: Symbol
+    symbol: local
+- start_position:
+    bytes: 35
+    line: 2
+    character: 14
+  end_position:
+    bytes: 36
+    line: 2
+    character: 15
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 36
+    line: 2
+    character: 15
+  end_position:
+    bytes: 50
+    line: 2
+    character: 29
+  token_type:
+    type: Identifier
+    identifier: insideFunction
+- start_position:
+    bytes: 50
+    line: 2
+    character: 29
+  end_position:
+    bytes: 51
+    line: 2
+    character: 30
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 51
+    line: 2
+    character: 30
+  end_position:
+    bytes: 52
+    line: 2
+    character: 31
+  token_type:
+    type: Symbol
+    symbol: "="
+- start_position:
+    bytes: 52
+    line: 2
+    character: 31
+  end_position:
+    bytes: 53
+    line: 2
+    character: 32
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 53
+    line: 2
+    character: 32
+  end_position:
+    bytes: 54
+    line: 2
+    character: 33
+  token_type:
+    type: Number
+    text: "1"
+- start_position:
+    bytes: 54
+    line: 2
+    character: 33
+  end_position:
+    bytes: 55
+    line: 2
+    character: 33
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 55
+    line: 3
+    character: 1
+  end_position:
+    bytes: 58
+    line: 3
+    character: 4
+  token_type:
+    type: Symbol
+    symbol: end
+- start_position:
+    bytes: 58
+    line: 3
+    character: 4
+  end_position:
+    bytes: 59
+    line: 3
+    character: 4
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 59
+    line: 4
+    character: 1
+  end_position:
+    bytes: 67
+    line: 4
+    character: 9
+  token_type:
+    type: Symbol
+    symbol: function
+- start_position:
+    bytes: 67
+    line: 4
+    character: 9
+  end_position:
+    bytes: 68
+    line: 4
+    character: 10
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 68
+    line: 4
+    character: 10
+  end_position:
+    bytes: 73
+    line: 4
+    character: 15
+  token_type:
+    type: Identifier
+    identifier: test2
+- start_position:
+    bytes: 73
+    line: 4
+    character: 15
+  end_position:
+    bytes: 74
+    line: 4
+    character: 16
+  token_type:
+    type: Symbol
+    symbol: (
+- start_position:
+    bytes: 74
+    line: 4
+    character: 16
+  end_position:
+    bytes: 75
+    line: 4
+    character: 17
+  token_type:
+    type: Symbol
+    symbol: )
+- start_position:
+    bytes: 75
+    line: 4
+    character: 17
+  end_position:
+    bytes: 76
+    line: 4
+    character: 17
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 76
+    line: 5
+    character: 1
+  end_position:
+    bytes: 77
+    line: 5
+    character: 2
+  token_type:
+    type: Whitespace
+    characters: "\t"
+- start_position:
+    bytes: 77
+    line: 5
+    character: 2
+  end_position:
+    bytes: 78
+    line: 5
+    character: 3
+  token_type:
+    type: Symbol
+    symbol: "@"
+- start_position:
+    bytes: 78
+    line: 5
+    character: 3
+  end_position:
+    bytes: 84
+    line: 5
+    character: 9
+  token_type:
+    type: Identifier
+    identifier: native
+- start_position:
+    bytes: 84
+    line: 5
+    character: 9
+  end_position:
+    bytes: 85
+    line: 5
+    character: 10
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 85
+    line: 5
+    character: 10
+  end_position:
+    bytes: 91
+    line: 5
+    character: 16
+  token_type:
+    type: Identifier
+    identifier: export
+- start_position:
+    bytes: 91
+    line: 5
+    character: 16
+  end_position:
+    bytes: 92
+    line: 5
+    character: 17
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 92
+    line: 5
+    character: 17
+  end_position:
+    bytes: 100
+    line: 5
+    character: 25
+  token_type:
+    type: Symbol
+    symbol: function
+- start_position:
+    bytes: 100
+    line: 5
+    character: 25
+  end_position:
+    bytes: 101
+    line: 5
+    character: 26
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 101
+    line: 5
+    character: 26
+  end_position:
+    bytes: 116
+    line: 5
+    character: 41
+  token_type:
+    type: Identifier
+    identifier: insideFunction2
+- start_position:
+    bytes: 116
+    line: 5
+    character: 41
+  end_position:
+    bytes: 117
+    line: 5
+    character: 42
+  token_type:
+    type: Symbol
+    symbol: (
+- start_position:
+    bytes: 117
+    line: 5
+    character: 42
+  end_position:
+    bytes: 118
+    line: 5
+    character: 43
+  token_type:
+    type: Symbol
+    symbol: )
+- start_position:
+    bytes: 118
+    line: 5
+    character: 43
+  end_position:
+    bytes: 119
+    line: 5
+    character: 44
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 119
+    line: 5
+    character: 44
+  end_position:
+    bytes: 122
+    line: 5
+    character: 47
+  token_type:
+    type: Symbol
+    symbol: end
+- start_position:
+    bytes: 122
+    line: 5
+    character: 47
+  end_position:
+    bytes: 123
+    line: 5
+    character: 47
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 123
+    line: 6
+    character: 1
+  end_position:
+    bytes: 126
+    line: 6
+    character: 4
+  token_type:
+    type: Symbol
+    symbol: end
+- start_position:
+    bytes: 126
+    line: 6
+    character: 4
+  end_position:
+    bytes: 127
+    line: 6
+    character: 4
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 127
+    line: 7
+    character: 1
+  end_position:
+    bytes: 127
+    line: 7
+    character: 1
+  token_type:
+    type: Eof

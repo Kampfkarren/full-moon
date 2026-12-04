@@ -1,0 +1,19 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.errors()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_then_return
+---
+- AstError:
+    token:
+      start_position:
+        bytes: 25
+        line: 2
+        character: 1
+      end_position:
+        bytes: 31
+        line: 2
+        character: 7
+      token_type:
+        type: Symbol
+        symbol: return
+    additional: Exporting values is not compatible with top-level return (export/return conflict)

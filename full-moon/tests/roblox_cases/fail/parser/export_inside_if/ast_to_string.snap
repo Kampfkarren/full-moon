@@ -1,0 +1,6 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: ast.to_string()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_if
+---
+"if true then\n\texport local insideIf = 1\nelseif false then\n\texport function insideElseIf() end\nelse\n\texport local insideElse = 1\nend\n"

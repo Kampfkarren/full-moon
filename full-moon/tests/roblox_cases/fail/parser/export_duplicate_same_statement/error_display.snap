@@ -1,0 +1,10 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: "String::from_utf8(output.into_inner()).unwrap()"
+input_file: full-moon/tests/roblox_cases/fail/parser/export_duplicate_same_statement
+---
+error[ast]: Duplicate exported identifier 'a'
+  ┌─ source.lua:1:20
+  │
+1 │ export local a, b, a = 1, 2, 3
+  │                    ^

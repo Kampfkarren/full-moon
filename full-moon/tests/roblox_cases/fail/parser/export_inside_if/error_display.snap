@@ -1,0 +1,22 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: "String::from_utf8(output.into_inner()).unwrap()"
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_if
+---
+error[ast]: 'export' may only be applied to top-level statements
+  ┌─ source.lua:2:2
+  │
+2 │     export local insideIf = 1
+  │     ^^^^^^^^^^^^
+
+error[ast]: 'export' may only be applied to top-level statements
+  ┌─ source.lua:4:2
+  │
+4 │     export function insideElseIf() end
+  │     ^^^^^^^^^^^^^^^
+
+error[ast]: 'export' may only be applied to top-level statements
+  ┌─ source.lua:6:2
+  │
+6 │     export local insideElse = 1
+  │     ^^^^^^^^^^^^

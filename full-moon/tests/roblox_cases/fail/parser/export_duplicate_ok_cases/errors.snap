@@ -1,0 +1,19 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.errors()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_duplicate_ok_cases
+---
+- AstError:
+    token:
+      start_position:
+        bytes: 122
+        line: 6
+        character: 14
+      end_position:
+        bytes: 126
+        line: 6
+        character: 18
+      token_type:
+        type: Identifier
+        identifier: dupe
+    additional: "Duplicate exported identifier 'dupe'"
