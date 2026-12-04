@@ -1,0 +1,6 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: ast.to_string()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_do
+---
+"do\n\texport const insideDo = 1\nend\n"

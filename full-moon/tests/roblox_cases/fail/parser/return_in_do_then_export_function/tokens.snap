@@ -1,0 +1,202 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: tokens
+input_file: full-moon/tests/roblox_cases/fail/parser/return_in_do_then_export_function
+---
+- start_position:
+    bytes: 0
+    line: 1
+    character: 1
+  end_position:
+    bytes: 2
+    line: 1
+    character: 3
+  token_type:
+    type: Symbol
+    symbol: do
+- start_position:
+    bytes: 2
+    line: 1
+    character: 3
+  end_position:
+    bytes: 3
+    line: 1
+    character: 3
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 3
+    line: 2
+    character: 1
+  end_position:
+    bytes: 4
+    line: 2
+    character: 2
+  token_type:
+    type: Whitespace
+    characters: "\t"
+- start_position:
+    bytes: 4
+    line: 2
+    character: 2
+  end_position:
+    bytes: 10
+    line: 2
+    character: 8
+  token_type:
+    type: Symbol
+    symbol: return
+- start_position:
+    bytes: 10
+    line: 2
+    character: 8
+  end_position:
+    bytes: 11
+    line: 2
+    character: 8
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 11
+    line: 3
+    character: 1
+  end_position:
+    bytes: 14
+    line: 3
+    character: 4
+  token_type:
+    type: Symbol
+    symbol: end
+- start_position:
+    bytes: 14
+    line: 3
+    character: 4
+  end_position:
+    bytes: 15
+    line: 3
+    character: 4
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 15
+    line: 4
+    character: 1
+  end_position:
+    bytes: 21
+    line: 4
+    character: 7
+  token_type:
+    type: Identifier
+    identifier: export
+- start_position:
+    bytes: 21
+    line: 4
+    character: 7
+  end_position:
+    bytes: 22
+    line: 4
+    character: 8
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 22
+    line: 4
+    character: 8
+  end_position:
+    bytes: 30
+    line: 4
+    character: 16
+  token_type:
+    type: Symbol
+    symbol: function
+- start_position:
+    bytes: 30
+    line: 4
+    character: 16
+  end_position:
+    bytes: 31
+    line: 4
+    character: 17
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 31
+    line: 4
+    character: 17
+  end_position:
+    bytes: 32
+    line: 4
+    character: 18
+  token_type:
+    type: Identifier
+    identifier: f
+- start_position:
+    bytes: 32
+    line: 4
+    character: 18
+  end_position:
+    bytes: 33
+    line: 4
+    character: 19
+  token_type:
+    type: Symbol
+    symbol: (
+- start_position:
+    bytes: 33
+    line: 4
+    character: 19
+  end_position:
+    bytes: 34
+    line: 4
+    character: 20
+  token_type:
+    type: Symbol
+    symbol: )
+- start_position:
+    bytes: 34
+    line: 4
+    character: 20
+  end_position:
+    bytes: 35
+    line: 4
+    character: 21
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 35
+    line: 4
+    character: 21
+  end_position:
+    bytes: 38
+    line: 4
+    character: 24
+  token_type:
+    type: Symbol
+    symbol: end
+- start_position:
+    bytes: 38
+    line: 4
+    character: 24
+  end_position:
+    bytes: 39
+    line: 4
+    character: 24
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 39
+    line: 5
+    character: 1
+  end_position:
+    bytes: 39
+    line: 5
+    character: 1
+  token_type:
+    type: Eof

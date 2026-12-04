@@ -1,0 +1,26 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.errors()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_attribute_local
+---
+- AstError:
+    token:
+      start_position:
+        bytes: 15
+        line: 1
+        character: 16
+      end_position:
+        bytes: 20
+        line: 1
+        character: 21
+      token_type:
+        type: Symbol
+        symbol: local
+    additional: "expected `function` after `export` with attributes"
+    range:
+      - bytes: 8
+        line: 1
+        character: 9
+      - bytes: 20
+        line: 1
+        character: 21

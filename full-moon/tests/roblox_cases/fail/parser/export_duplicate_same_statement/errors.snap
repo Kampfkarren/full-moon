@@ -1,0 +1,19 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.errors()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_duplicate_same_statement
+---
+- AstError:
+    token:
+      start_position:
+        bytes: 19
+        line: 1
+        character: 20
+      end_position:
+        bytes: 20
+        line: 1
+        character: 21
+      token_type:
+        type: Identifier
+        identifier: a
+    additional: "Duplicate exported identifier 'a'"

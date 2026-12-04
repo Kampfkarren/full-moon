@@ -1,0 +1,26 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.errors()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_const_function
+---
+- AstError:
+    token:
+      start_position:
+        bytes: 13
+        line: 1
+        character: 14
+      end_position:
+        bytes: 21
+        line: 1
+        character: 22
+      token_type:
+        type: Symbol
+        symbol: function
+    additional: "`export const function` is not allowed, use `export function` instead"
+    range:
+      - bytes: 0
+        line: 1
+        character: 1
+      - bytes: 21
+        line: 1
+        character: 22
