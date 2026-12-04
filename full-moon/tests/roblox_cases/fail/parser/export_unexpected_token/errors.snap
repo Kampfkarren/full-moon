@@ -1,0 +1,26 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.errors()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_unexpected_token
+---
+- AstError:
+    token:
+      start_position:
+        bytes: 7
+        line: 1
+        character: 8
+      end_position:
+        bytes: 9
+        line: 1
+        character: 10
+      token_type:
+        type: Symbol
+        symbol: if
+    additional: "expected `type`, `local`, `const`, or `function` after `export`"
+    range:
+      - bytes: 0
+        line: 1
+        character: 1
+      - bytes: 9
+        line: 1
+        character: 10

@@ -1,0 +1,10 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: "String::from_utf8(output.into_inner()).unwrap()"
+input_file: full-moon/tests/roblox_cases/fail/parser/export_const_function
+---
+error[ast]: `export const function` is not allowed, use `export function` instead
+  ┌─ source.lua:1:1
+  │
+1 │ export const function f() end
+  │ ^^^^^^^^^^^^^^^^^^^^^

@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+- Luau: added support for exporting values from a module with `export local`, `export const`, and `export function`
+  - New `ExportedLocalAssignment` AST node for `export local x = 1` style declarations
+  - New `ExportedConstAssignment` AST node for `export const x = 1` style declarations
+  - New `ExportedFunction` AST node for `export function f() end` style declarations (including `@native` and other attributes, which come before `export`)
+  - New `Stmt::ExportedLocalAssignment`, `Stmt::ExportedConstAssignment`, and `Stmt::ExportedFunction` variants (all gated behind the `luau` feature flag). `Stmt` is `#[non_exhaustive]`, so this is not a breaking change.
+  - `export` remains a contextual keyword, so `export = 1`, `export.x = 1`, `export()`, etc. continue to parse as before.
+
 ## [3.1.0] - 2026-11-30
 
 ### Added

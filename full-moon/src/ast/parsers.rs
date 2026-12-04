@@ -136,6 +136,219 @@ fn parse_compound_assignment(state: &mut ParserState, var: Var) -> ParserResult<
     ))))
 }
 
+#[cfg(feature = "luau")]
+fn is_identifier(token: &TokenReference, name: &str) -> bool {
+    matches!(token.token_type(), TokenType::Identifier { identifier } if identifier.as_str() == name)
+}
+
+/// Parses everything after a contextual `export` keyword: `export type`, `export type function`,
+/// `export local`, `export const`, and `export function`.
+/// `attributes` are any attributes that preceded `export`, such as in `@native export function f() end`.
+#[cfg(feature = "luau")]
+fn parse_export_stmt(
+    state: &mut ParserState,
+    export_token: TokenReference,
+    attributes: Vec<ast::LuauAttribute>,
+) -> ParserResult<StmtVariant> {
+    let next_token = match state.current() {
+        Ok(token) => token.clone(),
+        Err(()) => return ParserResult::LexerMoved,
+    };
+
+    if !attributes.is_empty() && !next_token.is_symbol(Symbol::Function) {
+        // Matches Luau, which reports the error but keeps parsing the declaration.
+        // The attributes are dropped since only functions can hold them.
+        state.token_error_ranged(
+            next_token.clone(),
+            "expected `function` after `export` with attributes",
+            &export_token,
+            &next_token,
+        );
+    }
+
+    match next_token.token_type() {
+        TokenType::Symbol {
+            symbol: Symbol::Local,
+        } => {
+            let local_token = state.consume().unwrap();
+
+            match state.current() {
+                Ok(token) if token.token_kind() == TokenKind::Identifier => {
+                    match expect_local_assignment(state, local_token) {
+                        Ok(local_assignment) => ParserResult::Value(StmtVariant::Stmt(
+                            ast::Stmt::ExportedLocalAssignment(Box::new(
+                                ast::ExportedLocalAssignment {
+                                    export_token,
+                                    local_assignment,
+                                },
+                            )),
+                        )),
+                        Err(()) => ParserResult::LexerMoved,
+                    }
+                }
+
+                Ok(token) if token.is_symbol(Symbol::Function) => {
+                    let function_token = state.consume().unwrap();
+                    state.token_error_ranged(
+                        function_token.clone(),
+                        "`export local function` is not allowed, use `export function` instead",
+                        &export_token,
+                        &function_token,
+                    );
+
+                    // Recover by parsing the rest as a local function, like Luau does
+                    match expect_local_function_declaration(state, local_token, function_token) {
+                        Ok(local_function) => ParserResult::Value(StmtVariant::Stmt(
+                            ast::Stmt::LocalFunction(Box::new(local_function)),
+                        )),
+                        Err(()) => ParserResult::LexerMoved,
+                    }
+                }
+
+                Ok(token) => {
+                    let token = token.clone();
+                    state.token_error_ranged(
+                        token.clone(),
+                        "expected a variable name after `export local`",
+                        &export_token,
+                        &token,
+                    );
+                    ParserResult::LexerMoved
+                }
+
+                Err(()) => ParserResult::LexerMoved,
+            }
+        }
+
+        TokenType::Identifier { identifier } if identifier.as_str() == "const" => {
+            let const_token = state.consume().unwrap();
+
+            match state.current() {
+                Ok(token) if token.token_kind() == TokenKind::Identifier => {
+                    match expect_const_assignment(state, const_token) {
+                        Ok(const_assignment) => ParserResult::Value(StmtVariant::Stmt(
+                            ast::Stmt::ExportedConstAssignment(Box::new(
+                                ast::ExportedConstAssignment {
+                                    export_token,
+                                    const_assignment,
+                                },
+                            )),
+                        )),
+                        Err(()) => ParserResult::LexerMoved,
+                    }
+                }
+
+                Ok(token) if token.is_symbol(Symbol::Function) => {
+                    let function_token = state.consume().unwrap();
+                    state.token_error_ranged(
+                        function_token.clone(),
+                        "`export const function` is not allowed, use `export function` instead",
+                        &export_token,
+                        &function_token,
+                    );
+
+                    // Recover by parsing the rest as a const function, like Luau does
+                    match expect_const_function_declaration(state, const_token, function_token) {
+                        Ok(const_function) => ParserResult::Value(StmtVariant::Stmt(
+                            ast::Stmt::ConstFunction(Box::new(const_function)),
+                        )),
+                        Err(()) => ParserResult::LexerMoved,
+                    }
+                }
+
+                Ok(token) => {
+                    let token = token.clone();
+                    state.token_error_ranged(
+                        token.clone(),
+                        "expected a variable name after `export const`",
+                        &export_token,
+                        &token,
+                    );
+                    ParserResult::LexerMoved
+                }
+
+                Err(()) => ParserResult::LexerMoved,
+            }
+        }
+
+        TokenType::Symbol {
+            symbol: Symbol::Function,
+        } => {
+            let function_token = state.consume().unwrap();
+
+            let function_name = match state.current() {
+                Ok(token) if token.token_kind() == TokenKind::Identifier => {
+                    state.consume().unwrap()
+                }
+
+                Ok(token) => {
+                    state.token_error(token.clone(), "expected a function name");
+                    return ParserResult::LexerMoved;
+                }
+
+                Err(()) => return ParserResult::LexerMoved,
+            };
+
+            let body = match parse_function_body(state) {
+                ParserResult::Value(function_body) => Box::new(function_body),
+                ParserResult::NotFound => {
+                    state.token_error(function_token, "expected a function body");
+                    return ParserResult::LexerMoved;
+                }
+                ParserResult::LexerMoved => return ParserResult::LexerMoved,
+            };
+
+            ParserResult::Value(StmtVariant::Stmt(ast::Stmt::ExportedFunction(Box::new(
+                ast::ExportedFunction {
+                    attributes,
+                    export_token,
+                    function_token,
+                    name: function_name,
+                    body,
+                },
+            ))))
+        }
+
+        TokenType::Identifier { identifier } if identifier.as_str() == "type" => {
+            let type_token = state.consume().unwrap();
+
+            if let Some(function_token) = state.consume_if(Symbol::Function) {
+                return ParserResult::Value(StmtVariant::Stmt(ast::Stmt::ExportedTypeFunction(
+                    Box::new(ast::ExportedTypeFunction {
+                        export_token,
+                        type_function: match expect_type_function(state, type_token, function_token)
+                        {
+                            Ok(type_function) => type_function,
+                            Err(()) => return ParserResult::LexerMoved,
+                        },
+                    }),
+                )));
+            }
+
+            ParserResult::Value(StmtVariant::Stmt(ast::Stmt::ExportedTypeDeclaration(
+                Box::new(ast::ExportedTypeDeclaration {
+                    export_token,
+                    type_declaration: match expect_type_declaration(state, type_token) {
+                        Ok(type_declaration) => type_declaration,
+                        Err(()) => return ParserResult::LexerMoved,
+                    },
+                }),
+            )))
+        }
+
+        _ => {
+            state.token_error_ranged(
+                next_token.clone(),
+                "expected `type`, `local`, `const`, or `function` after `export`",
+                &export_token,
+                &next_token,
+            );
+
+            ParserResult::LexerMoved
+        }
+    }
+}
+
 fn parse_stmt(state: &mut ParserState) -> ParserResult<StmtVariant> {
     let Ok(current_token) = state.current() else {
         return ParserResult::NotFound;
@@ -341,59 +554,7 @@ fn parse_stmt(state: &mut ParserState) -> ParserResult<StmtVariant> {
                                 TokenType::Identifier { identifier }
                                     if identifier.as_str() == "export" =>
                                 {
-                                    let export_token = token;
-
-                                    let type_token = match state.current() {
-                                        Ok(token) if matches!(token.token_type(), TokenType::Identifier { identifier } if identifier.as_str() == "type") => {
-                                            state.consume().unwrap()
-                                        }
-
-                                        Ok(token) => {
-                                            state.token_error_ranged(
-                                                token.clone(),
-                                                "expected `type` after `export`",
-                                                &export_token,
-                                                &token.clone(),
-                                            );
-
-                                            return ParserResult::LexerMoved;
-                                        }
-
-                                        Err(()) => return ParserResult::LexerMoved,
-                                    };
-
-                                    if let Some(function_token) = state.consume_if(Symbol::Function)
-                                    {
-                                        return ParserResult::Value(StmtVariant::Stmt(
-                                            ast::Stmt::ExportedTypeFunction(Box::new(
-                                                ast::ExportedTypeFunction {
-                                                    export_token,
-                                                    type_function: match expect_type_function(
-                                                        state,
-                                                        type_token,
-                                                        function_token,
-                                                    ) {
-                                                        Ok(type_function) => type_function,
-                                                        Err(()) => return ParserResult::LexerMoved,
-                                                    },
-                                                },
-                                            )),
-                                        ));
-                                    }
-
-                                    return ParserResult::Value(StmtVariant::Stmt(
-                                        ast::Stmt::ExportedTypeDeclaration(Box::new(
-                                            ast::ExportedTypeDeclaration {
-                                                export_token,
-                                                type_declaration: match expect_type_declaration(
-                                                    state, type_token,
-                                                ) {
-                                                    Ok(type_declaration) => type_declaration,
-                                                    Err(()) => return ParserResult::LexerMoved,
-                                                },
-                                            },
-                                        )),
-                                    ));
+                                    return parse_export_stmt(state, token, Vec::new());
                                 }
                                 TokenType::Identifier { identifier }
                                     if identifier.as_str() == "type" =>
@@ -747,10 +908,14 @@ fn parse_stmt(state: &mut ParserState) -> ParserResult<StmtVariant> {
                         Err(()) => ParserResult::LexerMoved,
                     }
                 }
+                Ok(token) if is_identifier(token, "export") => {
+                    let export_token = state.consume().unwrap();
+                    parse_export_stmt(state, export_token, attributes)
+                }
                 Ok(token) => {
                     state.token_error(
                         token.clone(),
-                        "expected `function`, `local function`, or `const function` after attribute",
+                        "expected `function`, `local function`, `const function`, or `export function` after attribute",
                     );
                     ParserResult::LexerMoved
                 }
