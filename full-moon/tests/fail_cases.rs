@@ -157,3 +157,9 @@ fn test_cfxlua_tokenizer_fail_cases() {
         process_fail_case(path, &source, LuaVersion::cfxlua());
     })
 }
+
+#[test]
+fn backtick_is_an_error_without_luau_or_cfxlua() {
+    let result = full_moon::parse_fallible("`", LuaVersion::lua51());
+    assert!(!result.errors().is_empty());
+}
