@@ -504,6 +504,21 @@ pub enum Stmt {
     /// Only available when the "luau" feature flag is enabled.
     #[cfg(feature = "luau")]
     ExportedTypeFunction(Box<ExportedTypeFunction>),
+    /// An exported local variable declaration, such as `export local x = 1`
+    /// Only available when the "luau" feature flag is enabled.
+    #[cfg(feature = "luau")]
+    #[display("{_0}")]
+    ExportedLocalAssignment(Box<ExportedLocalAssignment>),
+    /// An exported const variable declaration, such as `export const x = 1`
+    /// Only available when the "luau" feature flag is enabled.
+    #[cfg(feature = "luau")]
+    #[display("{_0}")]
+    ExportedConstAssignment(Box<ExportedConstAssignment>),
+    /// An exported function declaration, such as `export function x() end`
+    /// Only available when the "luau" feature flag is enabled.
+    #[cfg(feature = "luau")]
+    #[display("{_0}")]
+    ExportedFunction(Box<ExportedFunction>),
     /// A type function, such as `type function Pairs(...) end`
     /// Only available when the "luau" feature flag is enabled.
     #[cfg(feature = "luau")]

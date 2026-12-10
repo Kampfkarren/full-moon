@@ -1,0 +1,10 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: "String::from_utf8(output.into_inner()).unwrap()"
+input_file: full-moon/tests/roblox_cases/fail/parser/export_duplicate_ok_cases
+---
+error[ast]: Duplicate exported identifier 'dupe'
+  ┌─ source.lua:6:14
+  │
+6 │ export const dupe = 2
+  │              ^^^^

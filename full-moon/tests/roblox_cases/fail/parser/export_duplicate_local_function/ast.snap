@@ -1,0 +1,303 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.ast()
+input_file: full-moon/tests/roblox_cases/fail/parser/export_duplicate_local_function
+---
+nodes:
+  stmts:
+    - - ExportedLocalAssignment:
+          export_token:
+            leading_trivia: []
+            token:
+              start_position:
+                bytes: 0
+                line: 1
+                character: 1
+              end_position:
+                bytes: 6
+                line: 1
+                character: 7
+              token_type:
+                type: Identifier
+                identifier: export
+            trailing_trivia:
+              - start_position:
+                  bytes: 6
+                  line: 1
+                  character: 7
+                end_position:
+                  bytes: 7
+                  line: 1
+                  character: 8
+                token_type:
+                  type: Whitespace
+                  characters: " "
+          local_assignment:
+            local_token:
+              leading_trivia: []
+              token:
+                start_position:
+                  bytes: 7
+                  line: 1
+                  character: 8
+                end_position:
+                  bytes: 12
+                  line: 1
+                  character: 13
+                token_type:
+                  type: Symbol
+                  symbol: local
+              trailing_trivia:
+                - start_position:
+                    bytes: 12
+                    line: 1
+                    character: 13
+                  end_position:
+                    bytes: 13
+                    line: 1
+                    character: 14
+                  token_type:
+                    type: Whitespace
+                    characters: " "
+            name_list:
+              pairs:
+                - End:
+                    leading_trivia: []
+                    token:
+                      start_position:
+                        bytes: 13
+                        line: 1
+                        character: 14
+                      end_position:
+                        bytes: 16
+                        line: 1
+                        character: 17
+                      token_type:
+                        type: Identifier
+                        identifier: foo
+                    trailing_trivia:
+                      - start_position:
+                          bytes: 16
+                          line: 1
+                          character: 17
+                        end_position:
+                          bytes: 17
+                          line: 1
+                          character: 18
+                        token_type:
+                          type: Whitespace
+                          characters: " "
+            equal_token:
+              leading_trivia: []
+              token:
+                start_position:
+                  bytes: 17
+                  line: 1
+                  character: 18
+                end_position:
+                  bytes: 18
+                  line: 1
+                  character: 19
+                token_type:
+                  type: Symbol
+                  symbol: "="
+              trailing_trivia:
+                - start_position:
+                    bytes: 18
+                    line: 1
+                    character: 19
+                  end_position:
+                    bytes: 19
+                    line: 1
+                    character: 20
+                  token_type:
+                    type: Whitespace
+                    characters: " "
+            expr_list:
+              pairs:
+                - End:
+                    Number:
+                      leading_trivia: []
+                      token:
+                        start_position:
+                          bytes: 19
+                          line: 1
+                          character: 20
+                        end_position:
+                          bytes: 20
+                          line: 1
+                          character: 21
+                        token_type:
+                          type: Number
+                          text: "1"
+                      trailing_trivia:
+                        - start_position:
+                            bytes: 20
+                            line: 1
+                            character: 21
+                          end_position:
+                            bytes: 21
+                            line: 1
+                            character: 21
+                          token_type:
+                            type: Whitespace
+                            characters: "\n"
+      - ~
+    - - ExportedFunction:
+          attributes: []
+          export_token:
+            leading_trivia: []
+            token:
+              start_position:
+                bytes: 21
+                line: 2
+                character: 1
+              end_position:
+                bytes: 27
+                line: 2
+                character: 7
+              token_type:
+                type: Identifier
+                identifier: export
+            trailing_trivia:
+              - start_position:
+                  bytes: 27
+                  line: 2
+                  character: 7
+                end_position:
+                  bytes: 28
+                  line: 2
+                  character: 8
+                token_type:
+                  type: Whitespace
+                  characters: " "
+          function_token:
+            leading_trivia: []
+            token:
+              start_position:
+                bytes: 28
+                line: 2
+                character: 8
+              end_position:
+                bytes: 36
+                line: 2
+                character: 16
+              token_type:
+                type: Symbol
+                symbol: function
+            trailing_trivia:
+              - start_position:
+                  bytes: 36
+                  line: 2
+                  character: 16
+                end_position:
+                  bytes: 37
+                  line: 2
+                  character: 17
+                token_type:
+                  type: Whitespace
+                  characters: " "
+          name:
+            leading_trivia: []
+            token:
+              start_position:
+                bytes: 37
+                line: 2
+                character: 17
+              end_position:
+                bytes: 40
+                line: 2
+                character: 20
+              token_type:
+                type: Identifier
+                identifier: foo
+            trailing_trivia: []
+          body:
+            generics: ~
+            parameters_parentheses:
+              tokens:
+                - leading_trivia: []
+                  token:
+                    start_position:
+                      bytes: 40
+                      line: 2
+                      character: 20
+                    end_position:
+                      bytes: 41
+                      line: 2
+                      character: 21
+                    token_type:
+                      type: Symbol
+                      symbol: (
+                  trailing_trivia: []
+                - leading_trivia: []
+                  token:
+                    start_position:
+                      bytes: 41
+                      line: 2
+                      character: 21
+                    end_position:
+                      bytes: 42
+                      line: 2
+                      character: 22
+                    token_type:
+                      type: Symbol
+                      symbol: )
+                  trailing_trivia:
+                    - start_position:
+                        bytes: 42
+                        line: 2
+                        character: 22
+                      end_position:
+                        bytes: 43
+                        line: 2
+                        character: 23
+                      token_type:
+                        type: Whitespace
+                        characters: " "
+            parameters:
+              pairs: []
+            type_specifiers: []
+            block:
+              stmts: []
+            end_token:
+              leading_trivia: []
+              token:
+                start_position:
+                  bytes: 43
+                  line: 2
+                  character: 23
+                end_position:
+                  bytes: 46
+                  line: 2
+                  character: 26
+                token_type:
+                  type: Symbol
+                  symbol: end
+              trailing_trivia:
+                - start_position:
+                    bytes: 46
+                    line: 2
+                    character: 26
+                  end_position:
+                    bytes: 47
+                    line: 2
+                    character: 26
+                  token_type:
+                    type: Whitespace
+                    characters: "\n"
+      - ~
+eof:
+  leading_trivia: []
+  token:
+    start_position:
+      bytes: 47
+      line: 3
+      character: 1
+    end_position:
+      bytes: 47
+      line: 3
+      character: 1
+    token_type:
+      type: Eof
+  trailing_trivia: []

@@ -1,0 +1,257 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: tokens
+input_file: full-moon/tests/roblox_cases/fail/parser/return_in_if_then_export
+---
+- start_position:
+    bytes: 0
+    line: 1
+    character: 1
+  end_position:
+    bytes: 2
+    line: 1
+    character: 3
+  token_type:
+    type: Symbol
+    symbol: if
+- start_position:
+    bytes: 2
+    line: 1
+    character: 3
+  end_position:
+    bytes: 3
+    line: 1
+    character: 4
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 3
+    line: 1
+    character: 4
+  end_position:
+    bytes: 7
+    line: 1
+    character: 8
+  token_type:
+    type: Identifier
+    identifier: skip
+- start_position:
+    bytes: 7
+    line: 1
+    character: 8
+  end_position:
+    bytes: 8
+    line: 1
+    character: 9
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 8
+    line: 1
+    character: 9
+  end_position:
+    bytes: 12
+    line: 1
+    character: 13
+  token_type:
+    type: Symbol
+    symbol: then
+- start_position:
+    bytes: 12
+    line: 1
+    character: 13
+  end_position:
+    bytes: 13
+    line: 1
+    character: 13
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 13
+    line: 2
+    character: 1
+  end_position:
+    bytes: 14
+    line: 2
+    character: 2
+  token_type:
+    type: Whitespace
+    characters: "\t"
+- start_position:
+    bytes: 14
+    line: 2
+    character: 2
+  end_position:
+    bytes: 20
+    line: 2
+    character: 8
+  token_type:
+    type: Symbol
+    symbol: return
+- start_position:
+    bytes: 20
+    line: 2
+    character: 8
+  end_position:
+    bytes: 21
+    line: 2
+    character: 8
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 21
+    line: 3
+    character: 1
+  end_position:
+    bytes: 24
+    line: 3
+    character: 4
+  token_type:
+    type: Symbol
+    symbol: end
+- start_position:
+    bytes: 24
+    line: 3
+    character: 4
+  end_position:
+    bytes: 25
+    line: 3
+    character: 4
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 25
+    line: 4
+    character: 1
+  end_position:
+    bytes: 26
+    line: 4
+    character: 1
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 26
+    line: 5
+    character: 1
+  end_position:
+    bytes: 32
+    line: 5
+    character: 7
+  token_type:
+    type: Identifier
+    identifier: export
+- start_position:
+    bytes: 32
+    line: 5
+    character: 7
+  end_position:
+    bytes: 33
+    line: 5
+    character: 8
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 33
+    line: 5
+    character: 8
+  end_position:
+    bytes: 38
+    line: 5
+    character: 13
+  token_type:
+    type: Symbol
+    symbol: local
+- start_position:
+    bytes: 38
+    line: 5
+    character: 13
+  end_position:
+    bytes: 39
+    line: 5
+    character: 14
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 39
+    line: 5
+    character: 14
+  end_position:
+    bytes: 45
+    line: 5
+    character: 20
+  token_type:
+    type: Identifier
+    identifier: answer
+- start_position:
+    bytes: 45
+    line: 5
+    character: 20
+  end_position:
+    bytes: 46
+    line: 5
+    character: 21
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 46
+    line: 5
+    character: 21
+  end_position:
+    bytes: 47
+    line: 5
+    character: 22
+  token_type:
+    type: Symbol
+    symbol: "="
+- start_position:
+    bytes: 47
+    line: 5
+    character: 22
+  end_position:
+    bytes: 48
+    line: 5
+    character: 23
+  token_type:
+    type: Whitespace
+    characters: " "
+- start_position:
+    bytes: 48
+    line: 5
+    character: 23
+  end_position:
+    bytes: 50
+    line: 5
+    character: 25
+  token_type:
+    type: Number
+    text: "42"
+- start_position:
+    bytes: 50
+    line: 5
+    character: 25
+  end_position:
+    bytes: 51
+    line: 5
+    character: 25
+  token_type:
+    type: Whitespace
+    characters: "\n"
+- start_position:
+    bytes: 51
+    line: 6
+    character: 1
+  end_position:
+    bytes: 51
+    line: 6
+    character: 1
+  token_type:
+    type: Eof

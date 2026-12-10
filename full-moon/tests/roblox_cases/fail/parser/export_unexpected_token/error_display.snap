@@ -1,0 +1,10 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: "String::from_utf8(output.into_inner()).unwrap()"
+input_file: full-moon/tests/roblox_cases/fail/parser/export_unexpected_token
+---
+error[ast]: expected `type`, `local`, `const`, or `function` after `export`
+  ┌─ source.lua:1:1
+  │
+1 │ export if true then end
+  │ ^^^^^^^^^

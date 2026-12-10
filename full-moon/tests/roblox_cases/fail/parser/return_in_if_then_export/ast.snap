@@ -1,0 +1,325 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: result.ast()
+input_file: full-moon/tests/roblox_cases/fail/parser/return_in_if_then_export
+---
+nodes:
+  stmts:
+    - - If:
+          if_token:
+            leading_trivia: []
+            token:
+              start_position:
+                bytes: 0
+                line: 1
+                character: 1
+              end_position:
+                bytes: 2
+                line: 1
+                character: 3
+              token_type:
+                type: Symbol
+                symbol: if
+            trailing_trivia:
+              - start_position:
+                  bytes: 2
+                  line: 1
+                  character: 3
+                end_position:
+                  bytes: 3
+                  line: 1
+                  character: 4
+                token_type:
+                  type: Whitespace
+                  characters: " "
+          condition:
+            Var:
+              Name:
+                leading_trivia: []
+                token:
+                  start_position:
+                    bytes: 3
+                    line: 1
+                    character: 4
+                  end_position:
+                    bytes: 7
+                    line: 1
+                    character: 8
+                  token_type:
+                    type: Identifier
+                    identifier: skip
+                trailing_trivia:
+                  - start_position:
+                      bytes: 7
+                      line: 1
+                      character: 8
+                    end_position:
+                      bytes: 8
+                      line: 1
+                      character: 9
+                    token_type:
+                      type: Whitespace
+                      characters: " "
+          then_token:
+            leading_trivia: []
+            token:
+              start_position:
+                bytes: 8
+                line: 1
+                character: 9
+              end_position:
+                bytes: 12
+                line: 1
+                character: 13
+              token_type:
+                type: Symbol
+                symbol: then
+            trailing_trivia:
+              - start_position:
+                  bytes: 12
+                  line: 1
+                  character: 13
+                end_position:
+                  bytes: 13
+                  line: 1
+                  character: 13
+                token_type:
+                  type: Whitespace
+                  characters: "\n"
+          block:
+            stmts: []
+            last_stmt:
+              - Return:
+                  token:
+                    leading_trivia:
+                      - start_position:
+                          bytes: 13
+                          line: 2
+                          character: 1
+                        end_position:
+                          bytes: 14
+                          line: 2
+                          character: 2
+                        token_type:
+                          type: Whitespace
+                          characters: "\t"
+                    token:
+                      start_position:
+                        bytes: 14
+                        line: 2
+                        character: 2
+                      end_position:
+                        bytes: 20
+                        line: 2
+                        character: 8
+                      token_type:
+                        type: Symbol
+                        symbol: return
+                    trailing_trivia:
+                      - start_position:
+                          bytes: 20
+                          line: 2
+                          character: 8
+                        end_position:
+                          bytes: 21
+                          line: 2
+                          character: 8
+                        token_type:
+                          type: Whitespace
+                          characters: "\n"
+                  returns:
+                    pairs: []
+              - ~
+          else_if: ~
+          else_token: ~
+          else: ~
+          end_token:
+            leading_trivia: []
+            token:
+              start_position:
+                bytes: 21
+                line: 3
+                character: 1
+              end_position:
+                bytes: 24
+                line: 3
+                character: 4
+              token_type:
+                type: Symbol
+                symbol: end
+            trailing_trivia:
+              - start_position:
+                  bytes: 24
+                  line: 3
+                  character: 4
+                end_position:
+                  bytes: 25
+                  line: 3
+                  character: 4
+                token_type:
+                  type: Whitespace
+                  characters: "\n"
+      - ~
+    - - ExportedLocalAssignment:
+          export_token:
+            leading_trivia:
+              - start_position:
+                  bytes: 25
+                  line: 4
+                  character: 1
+                end_position:
+                  bytes: 26
+                  line: 4
+                  character: 1
+                token_type:
+                  type: Whitespace
+                  characters: "\n"
+            token:
+              start_position:
+                bytes: 26
+                line: 5
+                character: 1
+              end_position:
+                bytes: 32
+                line: 5
+                character: 7
+              token_type:
+                type: Identifier
+                identifier: export
+            trailing_trivia:
+              - start_position:
+                  bytes: 32
+                  line: 5
+                  character: 7
+                end_position:
+                  bytes: 33
+                  line: 5
+                  character: 8
+                token_type:
+                  type: Whitespace
+                  characters: " "
+          local_assignment:
+            local_token:
+              leading_trivia: []
+              token:
+                start_position:
+                  bytes: 33
+                  line: 5
+                  character: 8
+                end_position:
+                  bytes: 38
+                  line: 5
+                  character: 13
+                token_type:
+                  type: Symbol
+                  symbol: local
+              trailing_trivia:
+                - start_position:
+                    bytes: 38
+                    line: 5
+                    character: 13
+                  end_position:
+                    bytes: 39
+                    line: 5
+                    character: 14
+                  token_type:
+                    type: Whitespace
+                    characters: " "
+            name_list:
+              pairs:
+                - End:
+                    leading_trivia: []
+                    token:
+                      start_position:
+                        bytes: 39
+                        line: 5
+                        character: 14
+                      end_position:
+                        bytes: 45
+                        line: 5
+                        character: 20
+                      token_type:
+                        type: Identifier
+                        identifier: answer
+                    trailing_trivia:
+                      - start_position:
+                          bytes: 45
+                          line: 5
+                          character: 20
+                        end_position:
+                          bytes: 46
+                          line: 5
+                          character: 21
+                        token_type:
+                          type: Whitespace
+                          characters: " "
+            equal_token:
+              leading_trivia: []
+              token:
+                start_position:
+                  bytes: 46
+                  line: 5
+                  character: 21
+                end_position:
+                  bytes: 47
+                  line: 5
+                  character: 22
+                token_type:
+                  type: Symbol
+                  symbol: "="
+              trailing_trivia:
+                - start_position:
+                    bytes: 47
+                    line: 5
+                    character: 22
+                  end_position:
+                    bytes: 48
+                    line: 5
+                    character: 23
+                  token_type:
+                    type: Whitespace
+                    characters: " "
+            expr_list:
+              pairs:
+                - End:
+                    Number:
+                      leading_trivia: []
+                      token:
+                        start_position:
+                          bytes: 48
+                          line: 5
+                          character: 23
+                        end_position:
+                          bytes: 50
+                          line: 5
+                          character: 25
+                        token_type:
+                          type: Number
+                          text: "42"
+                      trailing_trivia:
+                        - start_position:
+                            bytes: 50
+                            line: 5
+                            character: 25
+                          end_position:
+                            bytes: 51
+                            line: 5
+                            character: 25
+                          token_type:
+                            type: Whitespace
+                            characters: "\n"
+      - ~
+eof:
+  leading_trivia: []
+  token:
+    start_position:
+      bytes: 51
+      line: 6
+      character: 1
+    end_position:
+      bytes: 51
+      line: 6
+      character: 1
+    token_type:
+      type: Eof
+  trailing_trivia: []

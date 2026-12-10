@@ -1,0 +1,16 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: "String::from_utf8(output.into_inner()).unwrap()"
+input_file: full-moon/tests/roblox_cases/fail/parser/export_inside_anonymous_function
+---
+error[ast]: 'export' may only be applied to top-level statements
+  ┌─ source.lua:2:2
+  │
+2 │     export local insideAnonymous = 1
+  │     ^^^^^^^^^^^^
+
+error[ast]: 'export' may only be applied to top-level statements
+  ┌─ source.lua:5:2
+  │
+5 │     export const insideCallback = 1
+  │     ^^^^^^^^^^^^

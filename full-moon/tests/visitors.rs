@@ -258,3 +258,131 @@ fn test_deprecated_if_condition_binding_visitor_mut() {
         "if local a_renamed = f() then end while const b_renamed = g() do end"
     );
 }
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_exported_value_visitor() {
+    #[derive(Default)]
+    struct ExportVisitor {
+        locals: Vec<String>,
+        consts: Vec<String>,
+        functions: Vec<String>,
+        inner_local_assignments: usize,
+        inner_const_assignments: usize,
+        ended: usize,
+    }
+
+    impl Visitor for ExportVisitor {
+        fn visit_exported_local_assignment(&mut self, node: &ast::luau::ExportedLocalAssignment) {
+            self.locals.extend(
+                node.local_assignment()
+                    .names()
+                    .iter()
+                    .map(|n| n.to_string()),
+            );
+        }
+
+        fn visit_exported_local_assignment_end(
+            &mut self,
+            _node: &ast::luau::ExportedLocalAssignment,
+        ) {
+            self.ended += 1;
+        }
+
+        fn visit_exported_const_assignment(&mut self, node: &ast::luau::ExportedConstAssignment) {
+            self.consts.extend(
+                node.const_assignment()
+                    .names()
+                    .iter()
+                    .map(|n| n.to_string()),
+            );
+        }
+
+        fn visit_exported_function(&mut self, node: &ast::luau::ExportedFunction) {
+            self.functions.push(node.name().token().to_string());
+        }
+
+        fn visit_local_assignment(&mut self, _node: &ast::LocalAssignment) {
+            self.inner_local_assignments += 1;
+        }
+
+        fn visit_const_assignment(&mut self, _node: &ast::luau::ConstAssignment) {
+            self.inner_const_assignments += 1;
+        }
+    }
+
+    let code = parse(
+        "export local a, b = 1, 2
+        export const c = 3
+        @native export function d() end
+        export = 1",
+    )
+    .unwrap();
+    let mut visitor = ExportVisitor::default();
+    visitor.visit_ast(&code);
+
+    assert_eq!(visitor.locals, vec!["a", "b "]);
+    assert_eq!(visitor.consts, vec!["c "]);
+    assert_eq!(visitor.functions, vec!["d"]);
+    assert_eq!(visitor.inner_local_assignments, 1);
+    assert_eq!(visitor.inner_const_assignments, 1);
+    assert_eq!(visitor.ended, 1);
+}
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_exported_function_visitor_mut() {
+    struct Renamer;
+
+    impl VisitorMut for Renamer {
+        fn visit_exported_function(
+            &mut self,
+            node: ast::luau::ExportedFunction,
+        ) -> ast::luau::ExportedFunction {
+            let name = node.name().to_owned();
+            let name = name.with_token(Token::new(TokenType::Identifier {
+                identifier: format!("{}_renamed", name.token()).into(),
+            }));
+            node.with_name(name)
+        }
+    }
+
+    let code = parse("@native export function f() end").unwrap();
+    let code = Renamer.visit_ast(code);
+    assert_eq!(code.to_string(), "@native export function f_renamed() end");
+}
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_exported_value_constructors() {
+    let name = || {
+        TokenReference::new(
+            Vec::new(),
+            Token::new(TokenType::Identifier {
+                identifier: "x".into(),
+            }),
+            vec![Token::new(TokenType::spaces(1))],
+        )
+    };
+    let names = || {
+        let mut names = ast::punctuated::Punctuated::new();
+        names.push(ast::punctuated::Pair::End(name()));
+        names
+    };
+
+    let local = ast::luau::ExportedLocalAssignment::new(ast::LocalAssignment::new(names()));
+    assert_eq!(local.to_string(), "export local x ");
+
+    let constant =
+        ast::luau::ExportedConstAssignment::new(ast::luau::ConstAssignment::new(names()));
+    assert_eq!(constant.to_string(), "export const x ");
+
+    let function = ast::luau::ExportedFunction::new(TokenReference::new(
+        Vec::new(),
+        Token::new(TokenType::Identifier {
+            identifier: "f".into(),
+        }),
+        Vec::new(),
+    ));
+    assert_eq!(function.to_string(), "export function f()\nend");
+}

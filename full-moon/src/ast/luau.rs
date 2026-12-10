@@ -1118,6 +1118,198 @@ impl ConstFunction {
     }
 }
 
+fn export_token() -> TokenReference {
+    TokenReference::new(
+        Vec::new(),
+        Token::new(TokenType::Identifier {
+            identifier: ShortString::new("export"),
+        }),
+        vec![Token::new(TokenType::spaces(1))],
+    )
+}
+
+/// An exported local variable declaration, such as `export local x = 1`.
+#[derive(Clone, Debug, Display, PartialEq, Node, Visit)]
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[display("{export_token}{local_assignment}")]
+pub struct ExportedLocalAssignment {
+    pub(crate) export_token: TokenReference,
+    pub(crate) local_assignment: LocalAssignment,
+}
+
+impl ExportedLocalAssignment {
+    /// Creates a new ExportedLocalAssignment with the given local assignment
+    pub fn new(local_assignment: LocalAssignment) -> Self {
+        Self {
+            export_token: export_token(),
+            local_assignment,
+        }
+    }
+
+    /// The token `export`.
+    pub fn export_token(&self) -> &TokenReference {
+        &self.export_token
+    }
+
+    /// The local assignment, `local x = 1` in `export local x = 1`.
+    pub fn local_assignment(&self) -> &LocalAssignment {
+        &self.local_assignment
+    }
+
+    /// Returns a new ExportedLocalAssignment with the given `export` token
+    pub fn with_export_token(self, export_token: TokenReference) -> Self {
+        Self {
+            export_token,
+            ..self
+        }
+    }
+
+    /// Returns a new ExportedLocalAssignment with the given local assignment
+    pub fn with_local_assignment(self, local_assignment: LocalAssignment) -> Self {
+        Self {
+            local_assignment,
+            ..self
+        }
+    }
+}
+
+/// An exported const variable declaration, such as `export const x = 1`.
+#[derive(Clone, Debug, Display, PartialEq, Node, Visit)]
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[display("{export_token}{const_assignment}")]
+pub struct ExportedConstAssignment {
+    pub(crate) export_token: TokenReference,
+    pub(crate) const_assignment: ConstAssignment,
+}
+
+impl ExportedConstAssignment {
+    /// Creates a new ExportedConstAssignment with the given const assignment
+    pub fn new(const_assignment: ConstAssignment) -> Self {
+        Self {
+            export_token: export_token(),
+            const_assignment,
+        }
+    }
+
+    /// The token `export`.
+    pub fn export_token(&self) -> &TokenReference {
+        &self.export_token
+    }
+
+    /// The const assignment, `const x = 1` in `export const x = 1`.
+    pub fn const_assignment(&self) -> &ConstAssignment {
+        &self.const_assignment
+    }
+
+    /// Returns a new ExportedConstAssignment with the given `export` token
+    pub fn with_export_token(self, export_token: TokenReference) -> Self {
+        Self {
+            export_token,
+            ..self
+        }
+    }
+
+    /// Returns a new ExportedConstAssignment with the given const assignment
+    pub fn with_const_assignment(self, const_assignment: ConstAssignment) -> Self {
+        Self {
+            const_assignment,
+            ..self
+        }
+    }
+}
+
+/// An exported function declaration, such as `export function x() end`.
+/// Semantically, this declares a const local function.
+#[derive(Clone, Debug, Display, PartialEq, Node, Visit)]
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[display(
+    "{}{}{}{}{}",
+    join_vec(attributes),
+    export_token,
+    function_token,
+    name,
+    body
+)]
+pub struct ExportedFunction {
+    pub(crate) attributes: Vec<LuauAttribute>,
+    pub(crate) export_token: TokenReference,
+    pub(crate) function_token: TokenReference,
+    pub(crate) name: TokenReference,
+    pub(crate) body: Box<FunctionBody>,
+}
+
+impl ExportedFunction {
+    /// Returns a new ExportedFunction from the given name
+    pub fn new(name: TokenReference) -> Self {
+        ExportedFunction {
+            attributes: Vec::new(),
+            export_token: export_token(),
+            function_token: TokenReference::basic_symbol("function "),
+            name,
+            body: Box::new(FunctionBody::new()),
+        }
+    }
+
+    /// The attributes on the function, e.g. `@native`
+    pub fn attributes(&self) -> impl Iterator<Item = &LuauAttribute> {
+        self.attributes.iter()
+    }
+
+    /// The `export` token
+    pub fn export_token(&self) -> &TokenReference {
+        &self.export_token
+    }
+
+    /// The `function` token
+    pub fn function_token(&self) -> &TokenReference {
+        &self.function_token
+    }
+
+    /// The function body, everything except `export function x` in `export function x(a, b, c) call() end`
+    pub fn body(&self) -> &FunctionBody {
+        &self.body
+    }
+
+    /// The name of the function, the `x` part of `export function x() end`
+    pub fn name(&self) -> &TokenReference {
+        &self.name
+    }
+
+    /// Returns a new ExportedFunction with the given attributes (e.g. `@native`)
+    pub fn with_attributes(self, attributes: Vec<LuauAttribute>) -> Self {
+        Self { attributes, ..self }
+    }
+
+    /// Returns a new ExportedFunction with the given `export` token
+    pub fn with_export_token(self, export_token: TokenReference) -> Self {
+        Self {
+            export_token,
+            ..self
+        }
+    }
+
+    /// Returns a new ExportedFunction with the given `function` token
+    pub fn with_function_token(self, function_token: TokenReference) -> Self {
+        Self {
+            function_token,
+            ..self
+        }
+    }
+
+    /// Returns a new ExportedFunction with the given name
+    pub fn with_name(self, name: TokenReference) -> Self {
+        Self { name, ..self }
+    }
+
+    /// Returns a new ExportedFunction with the given function body
+    pub fn with_body(self, body: FunctionBody) -> Self {
+        Self {
+            body: Box::new(body),
+            ..self
+        }
+    }
+}
+
 /// A compound assignment operator, such as `+=`, `-=`, etc.
 /// This has been moved to `compound.rs` since CfxLua makes use of it as well.
 #[cfg(not(feature = "luau"))]
