@@ -286,8 +286,8 @@ expression: tokens
     line: 3
     character: 7
   token_type:
-    type: Symbol
-    symbol: goto
+    type: Identifier
+    identifier: goto
 - start_position:
     bytes: 39
     line: 3

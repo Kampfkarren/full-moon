@@ -281,7 +281,9 @@ impl Lexer {
 
                 self.create(
                     start_position,
-                    if let Some(symbol) = Symbol::from_str(&identifier, self.lua_version) {
+                    if let Some(symbol) = Symbol::from_str(&identifier, self.lua_version)
+                        .filter(|_| !is_soft_keyword(&identifier, self.lua_version))
+                    {
                         TokenType::Symbol { symbol }
                     } else {
                         TokenType::Identifier {
@@ -1423,6 +1425,12 @@ impl Lexer {
             true,
         )
     }
+}
+
+/// In LuaJIT, `goto` is only a keyword when it starts a goto statement, which is up to the parser.
+/// Lua 5.2 and above reserve it.
+fn is_soft_keyword(identifier: &str, lua_version: LuaVersion) -> bool {
+    identifier == "goto" && lua_version.has_luajit() && !lua_version.has_lua52()
 }
 
 fn is_identifier_start(character: char) -> bool {

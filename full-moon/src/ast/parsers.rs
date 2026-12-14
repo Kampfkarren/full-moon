@@ -151,7 +151,7 @@ fn parse_compound_assignment(state: &mut ParserState, var: Var) -> ParserResult<
     ))))
 }
 
-#[cfg(feature = "luau")]
+#[cfg(any(feature = "luau", feature = "luajit"))]
 fn is_identifier(token: &TokenReference, name: &str) -> bool {
     matches!(token.token_type(), TokenType::Identifier { identifier } if identifier.as_str() == name)
 }
@@ -553,6 +553,28 @@ fn parse_stmt(state: &mut ParserState) -> ParserResult<StmtVariant> {
                     Err(()) => return ParserResult::LexerMoved,
                 },
             ))))
+        }
+
+        // Lua 5.2 and above reserve `goto`, so the lexer gives a symbol instead
+        #[cfg(feature = "luajit")]
+        TokenType::Identifier { .. }
+            if state.lua_version().has_luajit()
+                && is_identifier(current_token, "goto")
+                && matches!(state.peek(), Ok(token) if token.token_kind() == TokenKind::Identifier) =>
+        {
+            let goto_token = state.consume().unwrap();
+            let label_name = state.consume().unwrap();
+
+            ParserResult::Value(StmtVariant::Stmt(ast::Stmt::Goto(ast::Goto {
+                goto_token: goto_token.with_token(Token {
+                    start_position: goto_token.token().start_position(),
+                    end_position: goto_token.token().end_position(),
+                    token_type: TokenType::Symbol {
+                        symbol: Symbol::Goto,
+                    },
+                }),
+                label_name,
+            })))
         }
 
         TokenType::Symbol {
