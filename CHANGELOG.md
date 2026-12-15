@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [3.2.0] - 2026-12-15
+
 ### Added
 - Luau: added support for exporting values from a module with `export local`, `export const`, and `export function` ([Export by Value RFC](https://rfcs.luau.org/export-keyword.html))
   - New `ExportedLocalAssignment` AST node for `export local x = 1` style declarations
