@@ -2662,6 +2662,39 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg(any(feature = "lua52", feature = "luajit"))]
+    fn test_goto_new() {
+        let goto = Goto::new(TokenReference::new(
+            Vec::new(),
+            Token::new(TokenType::Identifier {
+                identifier: "label".into(),
+            }),
+            Vec::new(),
+        ));
+        assert!(goto.goto_token().is_symbol(Symbol::Goto));
+    }
+
+    // Separate from the luajit_cases snapshots, as these nodes have more fields with Luau enabled
+    #[test]
+    #[cfg(feature = "luajit")]
+    fn test_luajit_goto_as_declared_name() {
+        for code in [
+            "local goto = 1",
+            "local function goto() end",
+            "function goto(goto) return goto end",
+            "function t.goto() end",
+            "function t:goto() end",
+            "for goto = 1, 2 do print(goto) end",
+            "for goto in pairs(t) do print(goto) end",
+        ] {
+            let ast = crate::parse_fallible(code, LuaVersion::luajit())
+                .into_result()
+                .unwrap_or_else(|errors| panic!("couldn't parse {code:?} - {errors:#?}"));
+            assert_eq!(ast.to_string(), code);
+        }
+    }
+
+    #[test]
     fn test_with_eof_safety() {
         let new_ast = {
             let ast = parse("local foo = 1").unwrap();

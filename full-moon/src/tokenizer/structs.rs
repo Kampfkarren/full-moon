@@ -673,6 +673,20 @@ impl TokenReference {
                     break;
                 }
 
+                // Soft keywords, like `goto` in LuaJIT, are identifiers until they are parsed
+                Some(LexerResult::Ok(
+                    mut token @ Token {
+                        token_type: TokenType::Identifier { .. },
+                        ..
+                    },
+                )) if Symbol::from_str(&token.to_string(), lua_version).is_some() => {
+                    token.token_type = TokenType::Symbol {
+                        symbol: Symbol::from_str(&token.to_string(), lua_version).unwrap(),
+                    };
+                    symbol = token;
+                    break;
+                }
+
                 Some(LexerResult::Ok(Token {
                     token_type: TokenType::Eof,
                     ..

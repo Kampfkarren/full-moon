@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Exporting the same name more than once, across `export local`, `export const`, and `export function` or within a single statement such as `export local a, a`, is an error ("Duplicate exported identifier 'a'"). Exported types are a separate namespace, and shadowing a non-exported local is allowed.
     - Exporting values from a module that also has a `return` belonging to the main chunk (including one inside a top-level `if`, `do`, or loop, but not one inside a function) is an error, whichever comes first ("Exporting values is not compatible with top-level return (export/return conflict)"). Type-only exports can still be combined with `return`.
 
+### Fixed
+- LuaJIT: `goto` can now be used as a name, such as in `{ goto = 1 }` or `t.goto`. Like in LuaJIT, it is only a keyword when a statement starts with `goto label`. `Lexer` now gives an identifier for it when parsing for LuaJIT without Lua 5.2 ([#368](https://github.com/Kampfkarren/full-moon/issues/368))
+
 ## [3.1.0] - 2026-11-30
 
 ### Added
