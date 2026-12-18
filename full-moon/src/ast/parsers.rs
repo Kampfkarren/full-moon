@@ -4073,10 +4073,11 @@ fn parse_attributes(state: &mut ParserState) -> ParserResult<Vec<ast::LuauAttrib
         let name = match parse_name(state) {
             ParserResult::Value(name) => name.name,
             ParserResult::NotFound => {
-                state.token_error(
-                    state.current().unwrap().clone(),
-                    "expected identifier after `@`",
-                );
+                let token = match state.current() {
+                    Ok(token) => token.clone(),
+                    Err(()) => at_sign.clone(),
+                };
+                state.token_error(token, "expected identifier after `@`");
                 return ParserResult::LexerMoved;
             }
             ParserResult::LexerMoved => return ParserResult::LexerMoved,
