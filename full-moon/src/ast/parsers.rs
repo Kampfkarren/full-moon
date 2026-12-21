@@ -54,35 +54,64 @@ fn parse_block_inner(state: &mut ParserState) -> ParserResult<ast::Block> {
     let mut stmts = Vec::new();
 
     loop {
-        match parse_stmt(state) {
-            ParserResult::Value(StmtVariant::Stmt(stmt)) => {
-                let semicolon = state.consume_if(Symbol::Semicolon);
-                stmts.push((stmt, semicolon));
-            }
+        loop {
+            match parse_stmt(state) {
+                ParserResult::Value(StmtVariant::Stmt(stmt)) => {
+                    let semicolon = state.consume_if(Symbol::Semicolon);
+                    stmts.push((stmt, semicolon));
+                }
 
-            ParserResult::Value(StmtVariant::LastStmt(last_stmt)) => {
-                let semicolon = state.consume_if(Symbol::Semicolon);
-                let last_stmt = Some((last_stmt, semicolon));
-                return ParserResult::Value(ast::Block { stmts, last_stmt });
-            }
+                ParserResult::Value(StmtVariant::LastStmt(last_stmt)) => {
+                    let semicolon = state.consume_if(Symbol::Semicolon);
+                    let last_stmt = Some((last_stmt, semicolon));
+                    return ParserResult::Value(ast::Block { stmts, last_stmt });
+                }
 
-            ParserResult::NotFound => break,
-            ParserResult::LexerMoved => {
-                if stmts.is_empty() {
-                    return ParserResult::LexerMoved;
-                } else {
-                    break;
+                ParserResult::NotFound => break,
+                ParserResult::LexerMoved => {
+                    if stmts.is_empty() {
+                        return ParserResult::LexerMoved;
+                    } else {
+                        break;
+                    }
                 }
             }
         }
+
+        let last_stmt = match parse_last_stmt(state) {
+            // In Lua 5.2 and later, `break` is an ordinary statement rather than a last statement,
+            // so more statements can follow it in the same block. A `break` that does end its block
+            // is still parsed as `LastStmt::Break`, so existing code keeps the same AST.
+            #[cfg(feature = "lua52")]
+            ParserResult::Value((ast::LastStmt::Break(break_token), semicolon))
+                if state.lua_version().has_lua52() && !is_at_block_end(state) =>
+            {
+                stmts.push((ast::Stmt::Break(break_token), semicolon));
+                continue;
+            }
+
+            ParserResult::Value(stmt) => Some(stmt),
+            ParserResult::LexerMoved | ParserResult::NotFound => None,
+        };
+
+        return ParserResult::Value(ast::Block { stmts, last_stmt });
     }
+}
 
-    let last_stmt = match parse_last_stmt(state) {
-        ParserResult::Value(stmt) => Some(stmt),
-        ParserResult::LexerMoved | ParserResult::NotFound => None,
-    };
+/// Whether the current token closes the block being parsed, or is the end of the file.
+#[cfg(feature = "lua52")]
+fn is_at_block_end(state: &ParserState) -> bool {
+    match state.current() {
+        Ok(token) => {
+            token.token_kind() == TokenKind::Eof
+                || token.is_symbol(Symbol::End)
+                || token.is_symbol(Symbol::Until)
+                || token.is_symbol(Symbol::Else)
+                || token.is_symbol(Symbol::ElseIf)
+        }
 
-    ParserResult::Value(ast::Block { stmts, last_stmt })
+        Err(()) => true,
+    }
 }
 
 // Blocks in general are not very fallible. This means, for instance, not finishing `function()`
