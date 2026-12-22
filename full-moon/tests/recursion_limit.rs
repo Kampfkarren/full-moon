@@ -46,3 +46,31 @@ fn test_recursion_limit_types() {
         assert_recursion_limit(code, LuaVersion::luau());
     }
 }
+
+#[test]
+fn test_long_operator_chains_parse() {
+    for code in [
+        format!("local x = {}1", "1 .. ".repeat(150)),
+        format!("local x = {}1", "1 ^ ".repeat(150)),
+        format!("local x = {}1", "1 + ".repeat(150)),
+        format!("local x = {0}1\nlocal y = {0}1", "1 .. ".repeat(150)),
+    ] {
+        let errors = full_moon::parse_fallible(&code, LuaVersion::new())
+            .errors()
+            .to_vec();
+        assert!(errors.is_empty(), "{errors:?}");
+    }
+}
+
+#[test]
+fn test_operator_chain_limit_is_reported_once() {
+    for operator in ["..", "^"] {
+        let code = format!("local x = {}1", format!("1 {operator} ").repeat(1000));
+        let depth_errors = full_moon::parse_fallible(&code, LuaVersion::new())
+            .errors()
+            .iter()
+            .filter(|error| error.error_message() == "exceeded allowed recursion depth")
+            .count();
+        assert_eq!(depth_errors, 1, "{operator}");
+    }
+}
