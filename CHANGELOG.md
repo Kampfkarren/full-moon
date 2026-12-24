@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+- Fixed `\z` in strings only allowing a single line break after it. It now skips all following whitespace, including blank lines and `\r\n` line endings ([#348](https://github.com/Kampfkarren/full-moon/issues/348)).
+- Fixed a backslash before a `\r\n` line ending being an error in Lua 5.1 strings.
+- Fixed strings with an escape sequence such as `\t` being allowed to continue on the next line in Luau and Lua 5.2+.
+
 ## [3.2.0] - 2026-12-15
 
 ### Added
