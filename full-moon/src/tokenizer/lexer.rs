@@ -1213,7 +1213,6 @@ impl Lexer {
         let mut literal = String::new();
 
         let mut escape = false;
-        let mut z_escaped = false;
 
         loop {
             let next = match self.source.next() {
@@ -1237,28 +1236,25 @@ impl Lexer {
                         || self.lua_version.has_luajit() =>
                 {
                     escape = false;
-                    z_escaped = true;
                     literal.push('z');
+
+                    while let Some(whitespace) = self.source.next_escaped_whitespace() {
+                        literal.push(whitespace);
+                    }
                 }
 
                 (true, ..) => {
                     escape = false;
-
-                    if self.lua_version.has_lua52() || self.lua_version.has_luau() {
-                        z_escaped = true; // support for '\' followed by a new line
-                    }
-
                     literal.push(next);
+
+                    if let Some(rest) = self.source.next_line_break_rest(next) {
+                        literal.push(rest);
+                    }
                 }
 
                 (false, '\\') => {
                     escape = true;
                     literal.push('\\');
-                }
-
-                (false, '\n' | '\r') if z_escaped => {
-                    z_escaped = false;
-                    literal.push(next);
                 }
 
                 (false, '\n' | '\r') => {
@@ -1464,6 +1460,23 @@ impl LexerSource {
 
     pub(crate) fn peek(&self) -> Option<char> {
         self.source.get(self.lexer_position.index + 1).copied()
+    }
+
+    /// Consumes one of the whitespace characters, line breaks included, that `\z` skips.
+    pub(crate) fn next_escaped_whitespace(&mut self) -> Option<char> {
+        match self.current()? {
+            ' ' | '\t' | '\n' | '\r' | '\u{b}' | '\u{c}' => self.next(),
+            _ => None,
+        }
+    }
+
+    /// Consumes the second half of a two character line break, such as `\r\n`,
+    /// given the character that was just read.
+    pub(crate) fn next_line_break_rest(&mut self, first: char) -> Option<char> {
+        match (first, self.current()?) {
+            ('\r', '\n') | ('\n', '\r') => self.next(),
+            _ => None,
+        }
     }
 
     pub(crate) fn consume(&mut self, character: char) -> bool {
