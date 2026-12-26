@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+- Lua 5.2+: statements can now follow `break` in the same block, as in `break ::continue::`, since `break` is an ordinary statement from Lua 5.2 onwards ([#343](https://github.com/Kampfkarren/full-moon/issues/343))
+  - A `break` followed by more statements is parsed as the new `Stmt::Break` variant (gated behind the `lua52` feature flag). `Stmt` is `#[non_exhaustive]`, so this is not a breaking change.
+  - A `break` at the end of its block is still parsed as `LastStmt::Break`, so the AST of code that already parsed is unchanged.
+  - Lua 5.1, LuaJIT and Luau still require `break` to be the last statement of its block.
+
 ## [3.2.0] - 2026-12-15
 
 ### Added

@@ -532,6 +532,12 @@ pub enum Stmt {
     /// Only available when the "lua52" or "luajit" feature flag is enabled.
     #[cfg(any(feature = "lua52", feature = "luajit"))]
     Label(Label),
+    /// A `break` statement that is followed by more statements in the same block, such as the
+    /// `break` in `break ::continue::`. A `break` at the end of a block is a [`LastStmt::Break`].
+    /// Only available when the "lua52" feature flag is enabled.
+    #[cfg(feature = "lua52")]
+    #[display("{_0}")]
+    Break(TokenReference),
 }
 
 /// A node used before another in cases such as function calling
