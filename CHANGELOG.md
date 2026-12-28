@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+- Fixed a panic when parsing a bitwise operator such as `a | b` in a version which does not support it (e.g. Luau), when full-moon is compiled with the `lua53` feature
+
 ## [3.2.0] - 2026-12-15
 
 ### Added

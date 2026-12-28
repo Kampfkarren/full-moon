@@ -2603,11 +2603,16 @@ fn parse_expression_with_precedence(
     mut lhs: Expression,
     precedence: u8,
 ) -> ParserResult<Expression> {
+    let lua_version = state.lua_version();
+
     loop {
-        let Some(bin_op_precedence) = ast::BinOp::precedence_of_token(match state.current() {
-            Ok(token) => token,
-            Err(()) => return ParserResult::Value(lhs),
-        }) else {
+        let Some(bin_op_precedence) = ast::BinOp::precedence_of_token_in_version(
+            match state.current() {
+                Ok(token) => token,
+                Err(()) => return ParserResult::Value(lhs),
+            },
+            lua_version,
+        ) else {
             return ParserResult::Value(lhs);
         };
 
@@ -2630,7 +2635,8 @@ fn parse_expression_with_precedence(
         };
 
         while let Ok(next_bin_op_token) = state.current() {
-            let Some(next_bin_op_precedence) = ast::BinOp::precedence_of_token(next_bin_op_token)
+            let Some(next_bin_op_precedence) =
+                ast::BinOp::precedence_of_token_in_version(next_bin_op_token, lua_version)
             else {
                 break;
             };

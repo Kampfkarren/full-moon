@@ -2416,6 +2416,35 @@ macro_rules! make_bin_op {
                     }
                 }
 
+                /// The same as [`BinOp::precedence_of_token`], but returns `None` if the operator does not exist
+                /// in the given Lua version. The token can still be a valid symbol there, such as `|` in Luau types.
+                pub(crate) fn precedence_of_token_in_version(
+                    token: &TokenReference,
+                    lua_version: LuaVersion,
+                ) -> Option<u8> {
+                    match token.token_type() {
+                        TokenType::Symbol { symbol } => match symbol {
+                            $(
+                                $(
+                                    #[cfg(any(
+                                        $(feature = "" $version),+
+                                    ))]
+                                )*
+                                Symbol::$operator => {
+                                    if !$crate::has_version!(lua_version, $($($version,)+)?) {
+                                        return None;
+                                    }
+
+                                    Some($precedence)
+                                }
+                            )+
+                            _ => None,
+                        },
+
+                        _ => None
+                    }
+                }
+
                 /// The token associated with this operator
                 pub fn token(&self) -> &TokenReference {
                     match self {
