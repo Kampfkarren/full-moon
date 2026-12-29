@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+- Luau: fixed `if` expressions with a missing condition or branch, such as `if if`, being able to parse without any error.
+- Luau: fixed missing types, such as in `type Foo =` or `call(x ::)`, being able to parse without any error.
+
 ## [3.2.0] - 2026-12-15
 
 ### Added

@@ -2041,9 +2041,7 @@ fn expect_type_declaration(
         .require(Symbol::Equal, "expected `=` after type name")
         .unwrap_or_else(|| TokenReference::basic_symbol("="));
 
-    let ParserResult::Value(declare_as) = parse_type(state) else {
-        return Err(());
-    };
+    let declare_as = expect_type_after(state, &equal_token, "expected type after `=`")?;
 
     Ok(ast::TypeDeclaration {
         type_token,
@@ -2578,7 +2576,9 @@ fn parse_primary_expression(state: &mut ParserState) -> ParserResult<Expression>
         #[cfg(feature = "luau")]
         ParserResult::Value(expression) if state.lua_version().has_luau() => {
             if let Some(assertion_op) = state.consume_if(Symbol::TwoColons) {
-                let ParserResult::Value(cast_to) = parse_type(state) else {
+                let Ok(cast_to) =
+                    expect_type_after(state, &assertion_op, "expected type after `::`")
+                else {
                     return ParserResult::LexerMoved;
                 };
 
@@ -2805,9 +2805,11 @@ fn parse_function_body(state: &mut ParserState) -> ParserResult<FunctionBody> {
 
                             ast::TypeInfo::GenericPack { name, ellipsis }
                         } else {
-                            match parse_type(state) {
-                                ParserResult::Value(type_info) => type_info,
-                                _ => return unfinished_function_body(left_parenthesis, parameters),
+                            match expect_type_after(state, &colon, "expected type after `:`") {
+                                Ok(type_info) => type_info,
+                                Err(()) => {
+                                    return unfinished_function_body(left_parenthesis, parameters)
+                                }
                             }
                         };
 
@@ -2946,39 +2948,50 @@ fn parse_function_body(state: &mut ParserState) -> ParserResult<FunctionBody> {
 }
 
 #[cfg(feature = "luau")]
+fn expect_expression_after(
+    state: &mut ParserState,
+    token: &TokenReference,
+    error: &'static str,
+) -> Result<Expression, ()> {
+    match parse_expression(state) {
+        ParserResult::Value(expression) => Ok(expression),
+        ParserResult::NotFound => {
+            state.token_error(token.clone(), error);
+            Err(())
+        }
+        ParserResult::LexerMoved => Err(()),
+    }
+}
+
+#[cfg(feature = "luau")]
 fn expect_if_else_expression(
     state: &mut ParserState,
     if_token: TokenReference,
 ) -> Result<ast::IfExpression, ()> {
     let binding = parse_condition_binding(state, "if")?;
 
-    let ParserResult::Value(condition) = parse_expression(state) else {
-        return Err(());
-    };
+    let condition = expect_expression_after(state, &if_token, "expected condition after `if`")?;
 
     let Some(then_token) = state.require(Symbol::Then, "expected `then` after condition") else {
         return Err(());
     };
 
-    let ParserResult::Value(if_expression) = parse_expression(state) else {
-        return Err(());
-    };
+    let if_expression =
+        expect_expression_after(state, &then_token, "expected expression after `then`")?;
 
     let mut else_if_expressions = Vec::new();
     while let Some(else_if_token) = state.consume_if(Symbol::ElseIf) {
         let else_if_binding = parse_condition_binding(state, "if")?;
 
-        let ParserResult::Value(condition) = parse_expression(state) else {
-            return Err(());
-        };
+        let condition =
+            expect_expression_after(state, &else_if_token, "expected condition after `elseif`")?;
 
         let Some(then_token) = state.require(Symbol::Then, "expected `then` after condition")
         else {
             return Err(());
         };
-        let ParserResult::Value(expression) = parse_expression(state) else {
-            return Err(());
-        };
+        let expression =
+            expect_expression_after(state, &then_token, "expected expression after `then`")?;
         else_if_expressions.push(ast::ElseIfExpression {
             else_if_token,
             binding: else_if_binding,
@@ -2995,9 +3008,8 @@ fn expect_if_else_expression(
         return Err(());
     };
 
-    let ParserResult::Value(else_expression) = parse_expression(state) else {
-        return Err(());
-    };
+    let else_expression =
+        expect_expression_after(state, &else_token, "expected expression after `else`")?;
 
     Ok(ast::IfExpression {
         if_token,
@@ -3124,13 +3136,39 @@ fn parse_type(state: &mut ParserState) -> ParserResult<ast::TypeInfo> {
     {
         parse_type_suffix(state, None)
     } else {
-        let ParserResult::Value(simple_type) =
-            state.recurse(|state| parse_simple_type(state, SimpleTypeStyle::Default))
-        else {
-            return ParserResult::LexerMoved;
-        };
+        let simple_type =
+            match state.recurse(|state| parse_simple_type(state, SimpleTypeStyle::Default)) {
+                ParserResult::Value(simple_type) => simple_type,
+                ParserResult::NotFound => return ParserResult::NotFound,
+                ParserResult::LexerMoved => return ParserResult::LexerMoved,
+            };
 
         parse_type_suffix(state, Some(simple_type))
+    }
+}
+
+// Reports that a type was expected in place of the current token.
+// If the current token could not be tokenized, that error is reported instead when it is consumed.
+#[cfg(feature = "luau")]
+fn missing_type_error(state: &mut ParserState) {
+    if let Ok(token) = state.current() {
+        state.token_error(token.clone(), "expected type");
+    }
+}
+
+#[cfg(feature = "luau")]
+fn expect_type_after(
+    state: &mut ParserState,
+    token: &TokenReference,
+    error: &'static str,
+) -> Result<ast::TypeInfo, ()> {
+    match parse_type(state) {
+        ParserResult::Value(type_info) => Ok(type_info),
+        ParserResult::NotFound => {
+            state.token_error(token.clone(), error);
+            Err(())
+        }
+        ParserResult::LexerMoved => Err(()),
     }
 }
 
@@ -3146,11 +3184,15 @@ fn parse_type_or_pack(state: &mut ParserState) -> ParserResult<ast::TypeInfo> {
         return parse_type_suffix(state, None);
     }
 
-    let ParserResult::Value(simple_type) =
-        state.recurse(|state| parse_simple_type(state, SimpleTypeStyle::AllowPack))
-    else {
-        return ParserResult::LexerMoved;
-    };
+    let simple_type =
+        match state.recurse(|state| parse_simple_type(state, SimpleTypeStyle::AllowPack)) {
+            ParserResult::Value(simple_type) => simple_type,
+            ParserResult::NotFound => {
+                missing_type_error(state);
+                return ParserResult::LexerMoved;
+            }
+            ParserResult::LexerMoved => return ParserResult::LexerMoved,
+        };
 
     // type packs cannot have suffixes
     match simple_type {
@@ -3170,7 +3212,7 @@ fn parse_type_pack(state: &mut ParserState) -> ParserResult<ast::TypeInfo> {
 
     if current_token.is_symbol(Symbol::Ellipsis) {
         let ellipsis = state.consume().unwrap();
-        let ParserResult::Value(type_info) = parse_type(state) else {
+        let Ok(type_info) = expect_type_after(state, &ellipsis, "expected type after `...`") else {
             return ParserResult::LexerMoved;
         };
 
@@ -3253,7 +3295,11 @@ fn parse_simple_type(
                         None => TokenReference::basic_symbol("("),
                     };
 
-                let ParserResult::Value(expression) = parse_expression(state) else {
+                let Ok(expression) = expect_expression_after(
+                    state,
+                    &left_parenthesis,
+                    "expected expression after `typeof(`",
+                ) else {
                     return ParserResult::LexerMoved;
                 };
 
@@ -3384,13 +3430,14 @@ fn parse_type_suffix(
         let type_info = if current_type.is_some() {
             current_type.take().unwrap()
         } else {
-            let ParserResult::Value(type_info) =
-                state.recurse(|state| parse_simple_type(state, SimpleTypeStyle::Default))
-            else {
-                return ParserResult::LexerMoved;
-            };
-
-            type_info
+            match state.recurse(|state| parse_simple_type(state, SimpleTypeStyle::Default)) {
+                ParserResult::Value(type_info) => type_info,
+                ParserResult::NotFound => {
+                    missing_type_error(state);
+                    return ParserResult::LexerMoved;
+                }
+                ParserResult::LexerMoved => return ParserResult::LexerMoved,
+            }
         };
 
         let Ok(current_token) = state.current() else {
@@ -3737,8 +3784,13 @@ fn expect_function_type(
             None
         };
 
-        let ParserResult::Value(type_info) = parse_type(state) else {
-            return Err(());
+        let type_info = match parse_type(state) {
+            ParserResult::Value(type_info) => type_info,
+            ParserResult::NotFound => {
+                missing_type_error(state);
+                return Err(());
+            }
+            ParserResult::LexerMoved => return Err(()),
         };
 
         let type_argument = ast::TypeArgument {
@@ -3948,9 +4000,10 @@ fn parse_generic_type_list(
             {
                 seen_default = true;
                 let equal_token = state.consume().unwrap();
-                let default_type = match parse_type(state) {
-                    ParserResult::Value(default_type) => default_type,
-                    _ => return ParserResult::LexerMoved,
+                let Ok(default_type) =
+                    expect_type_after(state, &equal_token, "expected type after `=`")
+                else {
+                    return ParserResult::LexerMoved;
                 };
 
                 Some((equal_token, Box::new(default_type)))

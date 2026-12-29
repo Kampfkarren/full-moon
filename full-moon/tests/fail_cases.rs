@@ -157,3 +157,67 @@ fn test_cfxlua_tokenizer_fail_cases() {
         process_fail_case(path, &source, LuaVersion::cfxlua());
     })
 }
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_incomplete_if_expressions() {
+    for (source, expected) in [
+        ("if if", "expected condition after `if`"),
+        ("while if", "expected condition after `if`"),
+        ("while if a then", "expected expression after `then`"),
+        ("while if a then b else", "expected expression after `else`"),
+        (
+            "while if a then b elseif",
+            "expected condition after `elseif`",
+        ),
+        (
+            "while if a then b elseif c then",
+            "expected expression after `then`",
+        ),
+    ] {
+        let result = full_moon::parse_fallible(source, LuaVersion::luau());
+
+        assert!(
+            result
+                .errors()
+                .iter()
+                .any(|error| error.to_string().contains(expected)),
+            "expected {expected:?} for {source:?}, got {:?}",
+            result.errors()
+        );
+    }
+}
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_missing_luau_types() {
+    for (source, expected) in [
+        ("call(x ::)", "expected type after `::`"),
+        ("return x ::", "expected type after `::`"),
+        ("type Foo =", "expected type after `=`"),
+        ("type Foo<T =", "expected type after `=`"),
+        ("type Foo<T... =", "expected type"),
+        ("type Foo = {", "expected type for table array"),
+        ("type Foo = (", "expected type"),
+        ("type Foo = (x,", "expected type"),
+        ("type Foo = (x) ->", "expected type"),
+        ("type Foo = x |", "expected type"),
+        ("type Foo = &", "expected type"),
+        ("type Foo = Bar<", "expected type"),
+        ("type Foo = Bar<x,", "expected type"),
+        ("type Foo = typeof(", "expected expression after `typeof(`"),
+        ("function foo():", "expected type"),
+        ("function foo(...:) end", "expected type after `:`"),
+    ] {
+        let result = full_moon::parse_fallible(source, LuaVersion::luau());
+
+        assert!(
+            result
+                .errors()
+                .iter()
+                .any(|error| error.to_string().contains(expected)),
+            "expected {expected:?} for {source:?}, got {:?}",
+            result.errors()
+        );
+    }
+}
