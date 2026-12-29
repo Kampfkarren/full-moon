@@ -249,6 +249,15 @@ impl ParserState {
             }));
     }
 
+    /// Reports an error on the current token.
+    /// Does nothing if the current token could not be tokenized, since the tokenizer error is reported when it is consumed.
+    #[cfg(feature = "luau")]
+    pub fn current_token_error<S: Into<Cow<'static, str>>>(&mut self, error: S) {
+        if let Ok(token) = self.current() {
+            self.token_error(token.clone(), error);
+        }
+    }
+
     // This takes start_token and end_token as owned references because otherwise, we tend to stack an immutable over mutable borrow.
     pub fn token_error_ranged<S: Into<Cow<'static, str>>>(
         &mut self,

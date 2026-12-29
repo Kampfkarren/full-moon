@@ -3279,10 +3279,7 @@ fn parse_simple_type(
                         let type_base = match parse_name(state) {
                             ParserResult::Value(name) => name.name,
                             ParserResult::NotFound => {
-                                state.token_error(
-                                    state.current().unwrap().clone(),
-                                    "expected identifier after `.`",
-                                );
+                                state.current_token_error("expected identifier after `.`");
                                 return ParserResult::LexerMoved;
                             }
                             ParserResult::LexerMoved => return ParserResult::LexerMoved,
@@ -3394,6 +3391,10 @@ fn parse_type_suffix(
         };
 
         let Ok(current_token) = state.current() else {
+            if types.is_empty() && leading.is_none() {
+                return ParserResult::Value(type_info);
+            }
+
             types.push(Pair::End(type_info));
             break;
         };
@@ -3533,10 +3534,7 @@ fn expect_type_table(
             let value = match parse_type(state) {
                 ParserResult::Value(value) => value,
                 ParserResult::LexerMoved | ParserResult::NotFound => {
-                    state.token_error(
-                        state.current().unwrap().clone(),
-                        "expected type after type field key",
-                    );
+                    state.current_token_error("expected type after type field key");
                     return Err(());
                 }
             };
@@ -3555,10 +3553,7 @@ fn expect_type_table(
             let key = match parse_type(state) {
                 ParserResult::Value(value) => value,
                 ParserResult::NotFound => {
-                    state.token_error(
-                        state.current().unwrap().clone(),
-                        "expected type for type field key",
-                    );
+                    state.current_token_error("expected type for type field key");
                     return Err(());
                 }
                 ParserResult::LexerMoved => return Err(()),
@@ -3577,10 +3572,7 @@ fn expect_type_table(
             let value = match parse_type(state) {
                 ParserResult::Value(value) => value,
                 ParserResult::NotFound => {
-                    state.token_error(
-                        state.current().unwrap().clone(),
-                        "expected type after type field key",
-                    );
+                    state.current_token_error("expected type after type field key");
                     return Err(());
                 }
                 ParserResult::LexerMoved => return Err(()),
@@ -3615,10 +3607,7 @@ fn expect_type_table(
                 match parse_type(state) {
                     ParserResult::Value(value) => value,
                     ParserResult::NotFound => {
-                        state.token_error(
-                            state.current().unwrap().clone(),
-                            "expected type for table array",
-                        );
+                        state.current_token_error("expected type for table array");
                         return Err(());
                     }
                     ParserResult::LexerMoved => return Err(()),
@@ -3636,10 +3625,7 @@ fn expect_type_table(
                     let value = match parse_type(state) {
                         ParserResult::Value(value) => value,
                         ParserResult::NotFound => {
-                            state.token_error(
-                                state.current().unwrap().clone(),
-                                "expected type after type field key",
-                            );
+                            state.current_token_error("expected type after type field key");
                             return Err(());
                         }
                         ParserResult::LexerMoved => return Err(()),
@@ -3755,10 +3741,7 @@ fn expect_function_type(
         arguments.push(Pair::Punctuated(type_argument, punctuation));
 
         if matches!(state.current(), Ok(token) if token.is_symbol(Symbol::RightParen)) {
-            state.token_error(
-                state.current().unwrap().clone(),
-                "expected type after `,` but got `)` instead",
-            );
+            state.current_token_error("expected type after `,` but got `)` instead");
             break;
         }
     }
@@ -3929,10 +3912,7 @@ fn parse_generic_type_list(
                 Some((equal_token, Box::new(default_type)))
             } else {
                 if seen_default {
-                    state.token_error(
-                        state.current().unwrap().clone(),
-                        "expected default type after type name",
-                    )
+                    state.current_token_error("expected default type after type name")
                 }
 
                 None
@@ -3956,10 +3936,7 @@ fn parse_generic_type_list(
                 Some((equal_token, Box::new(default_type)))
             } else {
                 if seen_default {
-                    state.token_error(
-                        state.current().unwrap().clone(),
-                        "expected default type after type name",
-                    )
+                    state.current_token_error("expected default type after type name")
                 }
 
                 None
