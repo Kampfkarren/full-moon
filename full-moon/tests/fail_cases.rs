@@ -157,3 +157,32 @@ fn test_cfxlua_tokenizer_fail_cases() {
         process_fail_case(path, &source, LuaVersion::cfxlua());
     })
 }
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_invalid_character_in_luau_types() {
+    for source in [
+        "local x: module.\\",
+        "type Foo = nil \\",
+        "type Foo = nil? \\",
+        "type Foo = | nil \\",
+        "type Foo = { x: \\",
+        "type Foo = { [\\",
+        "type Foo = { [number]: \\",
+        "type Foo = { [\"a\" | \"b\"]: \\",
+        "type Foo = { read \\",
+        "type Foo<T... = ...any, U... \\",
+        "type Foo<T = any, U \\",
+    ] {
+        let result = full_moon::parse_fallible(source, LuaVersion::luau());
+
+        assert!(
+            result
+                .errors()
+                .iter()
+                .any(|error| matches!(error, full_moon::Error::TokenizerError(_))),
+            "expected a tokenizer error for {source:?}, got {:?}",
+            result.errors()
+        );
+    }
+}

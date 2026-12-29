@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+- Luau: fixed panics when an invalid character appears inside a type, such as `type Foo = nil \`. These now return the tokenizer error.
+
 ## [3.2.0] - 2026-12-15
 
 ### Added
