@@ -1498,7 +1498,30 @@ fn expect_if_stmt(state: &mut ParserState, if_token: TokenReference) -> Result<a
     let end_token = match state.current() {
         Ok(token) if token.is_symbol(Symbol::End) => state.consume().unwrap(),
         Ok(token) => {
-            state.token_error(token.clone(), "expected `end` to conclude `if`");
+            let token = token.clone();
+
+            // `else if` opens a nested `if` that needs its own `end`, so it's likely a typo of `elseif`
+            let nested_if_token = match else_block.as_ref().and_then(|block| block.stmts().next()) {
+                Some(ast::Stmt::If(nested_if)) => Some(nested_if.if_token()),
+                _ => None,
+            };
+
+            match (&else_token, nested_if_token) {
+                (Some(else_token), Some(nested_if_token))
+                    if Token::start_position(else_token).line()
+                        == Token::start_position(nested_if_token).line() =>
+                {
+                    state.token_error_ranged(
+                        token,
+                        "expected `end` to conclude `if`, did you mean `elseif` instead of `else if`?",
+                        else_token,
+                        nested_if_token,
+                    );
+                }
+
+                _ => state.token_error(token, "expected `end` to conclude `if`"),
+            }
+
             TokenReference::basic_symbol("end")
         }
 

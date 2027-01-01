@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+- A missing `end` caused by writing `else if` instead of `elseif` now points to the `else if` and suggests `elseif` (#264)
+
 ## [3.2.0] - 2026-12-15
 
 ### Added
