@@ -1,0 +1,6 @@
+---
+source: full-moon/tests/fail_cases.rs
+expression: ast.to_string()
+input_file: full-moon/tests/cases/fail/parser/else_if_typo
+---
+"if x() then\nelse if y() then\nend\nend"
